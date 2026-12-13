@@ -80,5 +80,4 @@ struct UpdatePromptViewTests {
     @Test func releaseNotesTextIsNonNilWhenPresent() {
         #expect(self.makeSheet(releaseNotes: "• Fixed a crash").releaseNotesText != nil)
     }
-
 }

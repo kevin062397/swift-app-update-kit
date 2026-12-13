@@ -68,8 +68,7 @@ struct UpdateCheckerModifierTests {
         revision: .optional
     )
 
-    private func makeMetadata(versionString: String = Self.storeVersionString) -> AppStoreMetadata
-    {
+    private func makeMetadata(versionString: String = Self.storeVersionString) -> AppStoreMetadata {
         return AppStoreMetadata(
             trackID: 123_456,
             versionString: versionString,
@@ -199,5 +198,4 @@ struct UpdateCheckerModifierTests {
         #expect(description != nil)
         #expect(checker.presentationState == .presenting)
     }
-
 }

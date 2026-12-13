@@ -543,10 +543,12 @@ private struct MockURLOpener: URLOpener {
         await checker.updateNow(for: description)
 
         let openedURLs = await urlRecord.openedURLs
-        #expect(openedURLs.map(\.absoluteString) == [
-            "itms-apps://apps.apple.com/app/id123456",
-            "https://apps.apple.com/app/id123456",
-        ])
+        #expect(
+            openedURLs.map(\.absoluteString) == [
+                "itms-apps://apps.apple.com/app/id123456",
+                "https://apps.apple.com/app/id123456",
+            ]
+        )
     }
 
     @Test func updateNowWritesNoSuppression() async throws {
