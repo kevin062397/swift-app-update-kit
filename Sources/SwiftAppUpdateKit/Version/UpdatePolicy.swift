@@ -7,12 +7,12 @@
 
 /// The action the library takes when a version difference is detected.
 public enum UpdateRequirement: Sendable, Equatable {
-    /// The difference is detected and never shown to the user.
-    case silent
     /// The update sheet presents with all three actions.
     case optional
     /// The update sheet presents with the update action only and cannot be dismissed.
     case required
+    /// The difference is detected and never shown to the user.
+    case silent
 }
 
 /// The mapping from a version classification to its requirement.

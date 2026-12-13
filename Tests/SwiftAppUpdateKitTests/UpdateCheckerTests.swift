@@ -21,8 +21,8 @@ private struct CheckerMockBuildEnvironmentDetector: BuildEnvironmentDetector {
 
 private actor CheckerMockUpdateSource: UpdateSource {
     enum MockResult {
-        case success(AppStoreMetadata)
         case failure(LookupRequestError)
+        case success(AppStoreMetadata)
     }
 
     private let mockResult: MockResult
@@ -39,10 +39,10 @@ private actor CheckerMockUpdateSource: UpdateSource {
     ) async throws(LookupRequestError) -> AppStoreMetadata {
         self.callCount += 1
         switch self.mockResult {
-        case .success(let metadata):
-            return metadata
         case .failure(let error):
             throw error
+        case .success(let metadata):
+            return metadata
         }
     }
 }

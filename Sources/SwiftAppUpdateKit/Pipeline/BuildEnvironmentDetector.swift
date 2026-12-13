@@ -13,13 +13,13 @@ import StoreKit
 
 /// The distribution environment of the running app.
 public enum AppBuildEnvironment: Equatable, Sendable {
+    /// A debug build, a build running in the Simulator or with a debugger attached,
+    /// or a build reported by StoreKit as originating from Xcode.
+    case development
     /// An App Store production build.
     case production
     /// A sandbox build, including TestFlight.
     case test
-    /// A debug build, a build running in the Simulator or with a debugger attached,
-    /// or a build reported by StoreKit as originating from Xcode.
-    case development
 
     /// Detects the distribution environment of the running app.
     public static func current() async -> AppBuildEnvironment {
@@ -94,9 +94,9 @@ struct AppStoreBuildEnvironmentDetector: BuildEnvironmentDetector {
             fetchAppTransactionEnvironment: {
                 let result = try await AppTransaction.shared
                 switch result {
-                case .verified(let transaction):
-                    return transaction.environment
                 case .unverified(let transaction, _):
+                    return transaction.environment
+                case .verified(let transaction):
                     return transaction.environment
                 }
             }

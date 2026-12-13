@@ -28,27 +28,27 @@ private struct LookupResponse: Decodable {
 }
 
 private struct LookupResponseRecord: Decodable {
-    let trackID: Int
-    let bundleIdentifier: String
-    let version: String
-    let minimumOperatingSystemVersion: String
-    let currentVersionReleaseDate: String
-    let trackViewURL: String
-    let releaseNotes: String?
     let artworkURL: String?
+    let bundleIdentifier: String
+    let currentVersionReleaseDate: String
     /// Arrives as a string of digits rather than a number; see the Store Metadata Contract.
     let fileSizeInBytes: String?
+    let minimumOperatingSystemVersion: String
+    let releaseNotes: String?
+    let trackID: Int
+    let trackViewURL: String
+    let version: String
 
     private enum CodingKeys: String, CodingKey {
-        case trackID = "trackId"
-        case bundleIdentifier = "bundleId"
-        case version
-        case minimumOperatingSystemVersion = "minimumOsVersion"
-        case currentVersionReleaseDate
-        case trackViewURL = "trackViewUrl"
-        case releaseNotes
         case artworkURL = "artworkUrl512"
+        case bundleIdentifier = "bundleId"
+        case currentVersionReleaseDate
         case fileSizeInBytes = "fileSizeBytes"
+        case minimumOperatingSystemVersion = "minimumOsVersion"
+        case releaseNotes
+        case trackID = "trackId"
+        case trackViewURL = "trackViewUrl"
+        case version
     }
 }
 

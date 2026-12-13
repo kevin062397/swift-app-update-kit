@@ -277,6 +277,38 @@ public final class UpdateChecker {
         self.lastOutcome = outcome
 
         switch outcome {
+        case .installedIsNewer, .upToDate:
+            // The store confirms no newer version — clear both the available update and the pending flag.
+            self.availableUpdate = nil
+            Logger.updateChecker.info(
+                "[\(Self.self)] \(#function): Clearing pending update after current-version outcome"
+            )
+            guard self.isUpdatePromptReady else { return }
+            self.isUpdatePromptReady = false
+            self.presentationState = .noPendingUpdate
+        case .suppressed(.silentByPolicy(description: let description, _)):
+            // The policy suppressed the prompt, but the store still has a newer version.
+            self.availableUpdate = description
+            Logger.updateChecker.info(
+                "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) available but silent by policy"
+            )
+            guard self.isUpdatePromptReady else { return }
+            self.isUpdatePromptReady = false
+            self.presentationState = .noPendingUpdate
+        case .suppressed(.skipped(description: let description)):
+            self.availableUpdate = description
+            Logger.updateChecker.info(
+                "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) available but skipped by user"
+            )
+        case .suppressed(.snoozed(description: let description, _)):
+            self.availableUpdate = description
+            Logger.updateChecker.info(
+                "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) available but snoozed"
+            )
+        case .suppressed:
+            // Early-exit gates (throttle, non-production build, incompatible OS, release too recent):
+            // leave all state unchanged.
+            break
         case .updatePromptReady(let description):
             // Always update availableUpdate; only re-trigger the presentation cycle for a new version.
             let alreadyPendingThisVersion =
@@ -293,38 +325,6 @@ public final class UpdateChecker {
                     "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) ready — awaiting presentation permission"
                 )
             }
-        case .suppressed(.skipped(description: let description)):
-            self.availableUpdate = description
-            Logger.updateChecker.info(
-                "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) available but skipped by user"
-            )
-        case .suppressed(.snoozed(description: let description, _)):
-            self.availableUpdate = description
-            Logger.updateChecker.info(
-                "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) available but snoozed"
-            )
-        case .suppressed(.silentByPolicy(description: let description, _)):
-            // The policy suppressed the prompt, but the store still has a newer version.
-            self.availableUpdate = description
-            Logger.updateChecker.info(
-                "[\(Self.self)] \(#function): Update \(description.storeVersionString, privacy: .public) available but silent by policy"
-            )
-            guard self.isUpdatePromptReady else { return }
-            self.isUpdatePromptReady = false
-            self.presentationState = .noPendingUpdate
-        case .upToDate, .installedIsNewer:
-            // The store confirms no newer version — clear both the available update and the pending flag.
-            self.availableUpdate = nil
-            Logger.updateChecker.info(
-                "[\(Self.self)] \(#function): Clearing pending update after current-version outcome"
-            )
-            guard self.isUpdatePromptReady else { return }
-            self.isUpdatePromptReady = false
-            self.presentationState = .noPendingUpdate
-        case .suppressed:
-            // Early-exit gates (throttle, non-production build, incompatible OS, release too recent):
-            // leave all state unchanged.
-            break
         }
     }
 }

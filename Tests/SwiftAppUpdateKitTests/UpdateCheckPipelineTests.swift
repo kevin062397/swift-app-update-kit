@@ -21,8 +21,8 @@ private struct MockBuildEnvironmentDetector: BuildEnvironmentDetector {
 
 private actor MockUpdateSource: UpdateSource {
     enum MockResult {
-        case success(AppStoreMetadata)
         case failure(LookupRequestError)
+        case success(AppStoreMetadata)
     }
 
     private let mockResult: MockResult
@@ -45,10 +45,10 @@ private actor MockUpdateSource: UpdateSource {
         self.capturedStorefrontCountryCode = storefrontCountryCode
         self.capturedLanguageCodes = languageCodes
         switch self.mockResult {
-        case .success(let metadata):
-            return metadata
         case .failure(let error):
             throw error
+        case .success(let metadata):
+            return metadata
         }
     }
 }
