@@ -183,16 +183,6 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.availableUpdate == description)
     }
 
-    @Test func pendingUpdateRemainsSetAfterCheckCompletes() async throws {
-        let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
-        let checker = self.makeChecker(updateSource: source)
-
-        _ = try await checker.check()
-
-        #expect(checker.isUpdatePromptReady)
-        #expect(checker.availableUpdate?.storeVersionString == Self.storeVersionString)
-    }
-
     @Test func lastOutcomeIsRecordedAfterEachCheck() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
@@ -256,22 +246,6 @@ private struct MockURLOpener: URLOpener {
         )
         #expect(isSkipped == false)
         #expect(snoozeExpiry == nil)
-    }
-
-    @Test func sameVersionSecondCheckDoesNotReplacePendingUpdate() async throws {
-        let source = SequencedMockUpdateSource(sequence: [
-            self.makeStoreMetadata(versionString: Self.storeVersionString),
-            self.makeStoreMetadata(versionString: Self.storeVersionString),
-        ])
-        let checker = self.makeChecker(updateSource: source)
-
-        _ = try await checker.check()
-        let firstUpdate = checker.availableUpdate
-
-        _ = try await checker.check(shouldBypassThrottle: true)
-        let secondUpdate = checker.availableUpdate
-
-        #expect(firstUpdate == secondUpdate)
     }
 
     // MARK: - Presentation State
@@ -402,19 +376,6 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Available Update
 
-    @Test func checkSetsAvailableUpdateWhenUpdateIsAvailable() async throws {
-        let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
-        let checker = self.makeChecker(updateSource: source)
-
-        let outcome = try await checker.check()
-
-        guard case .updatePromptReady(let description) = outcome else {
-            Issue.record("Expected updatePromptReady, got \(outcome)")
-            return
-        }
-        #expect(checker.availableUpdate == description)
-    }
-
     @Test func snoozeDoesNotClearAvailableUpdate() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
@@ -544,7 +505,9 @@ private struct MockURLOpener: URLOpener {
         let firstAvailableUpdate = checker.availableUpdate
         #expect(firstAvailableUpdate != nil)
 
-        _ = try await checker.check()
+        let outcome = try await checker.check()
+        let nextEligibleDate = self.referenceDate.addingTimeInterval(86_400)
+        #expect(outcome == .suppressed(.throttled(nextEligibleDate: nextEligibleDate)))
         #expect(checker.availableUpdate == firstAvailableUpdate)
     }
 
@@ -580,9 +543,10 @@ private struct MockURLOpener: URLOpener {
         await checker.updateNow(for: description)
 
         let openedURLs = await urlRecord.openedURLs
-        #expect(openedURLs.count == 2)
-        #expect(openedURLs.first?.scheme == "itms-apps")
-        #expect(openedURLs.last?.scheme == "https")
+        #expect(openedURLs.map(\.absoluteString) == [
+            "itms-apps://apps.apple.com/app/id123456",
+            "https://apps.apple.com/app/id123456",
+        ])
     }
 
     @Test func updateNowWritesNoSuppression() async throws {

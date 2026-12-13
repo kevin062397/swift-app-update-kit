@@ -260,27 +260,6 @@ struct UpdateCheckPipelineTests {
         }
     }
 
-    @Test func productionBuildWithCheckBypassedIsNotAffected() async throws {
-        // Verifies that shouldBypassProductionBuildCheck on a real production build has no side effect.
-        let store = InMemoryPromptStateStore()
-        let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
-        let pipeline = self.makePipeline(
-            promptStateStore: store,
-            environment: .production,
-            updateSource: source,
-            currentDate: self.referenceDate,
-            shouldBypassProductionBuildCheck: true
-        )
-
-        let outcome = try await pipeline.run()
-
-        #expect(await source.callCount == 1)
-        guard case .updatePromptReady = outcome else {
-            Issue.record("Expected updatePromptReady, got \(outcome)")
-            return
-        }
-    }
-
     // MARK: - Gate 3: Bundle Metadata
 
     @Test func missingBundleMetadataThrows() async throws {

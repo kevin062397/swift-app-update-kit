@@ -13,13 +13,15 @@ import UIKit
 struct AppIconViewTests {
     // MARK: - Artwork Loading
 
-    @Test func artworkIsPreferredWhenAvailable() async {
+    @Test func artworkIsPreferredWhenAvailable() async throws {
+        let artwork = try #require(UIImage(systemName: "star.fill"))
+        let bundleIcon = try #require(UIImage(systemName: "app.fill"))
         let resolvedImage = await AppIconView.resolveIcon(
             artworkURL: URL(string: "https://example.com/icon.png")!,
-            artworkLoader: { _ in UIImage(systemName: "star.fill") },
-            bundleIconLoader: { nil }
+            artworkLoader: { _ in artwork },
+            bundleIconLoader: { bundleIcon }
         )
-        #expect(resolvedImage != nil)
+        #expect(resolvedImage === artwork)
     }
 
     @Test func artworkLoaderIsNotCalledWhenURLIsAbsent() async {

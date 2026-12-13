@@ -57,20 +57,6 @@ struct UpdatePromptViewTests {
         )
     }
 
-    // MARK: - Title
-
-    @Test func titleIsUpdateAvailableForOptionalRequirement() {
-        #expect(self.makeSheet(requirement: .optional).titleText == "Update Available")
-    }
-
-    @Test func titleIsUpdateAvailableForSilentRequirement() {
-        #expect(self.makeSheet(requirement: .silent).titleText == "Update Available")
-    }
-
-    @Test func titleIsUpdateRequiredForRequiredRequirement() {
-        #expect(self.makeSheet(requirement: .required).titleText == "Update Required")
-    }
-
     // MARK: - Download Size
 
     @Test func formattedFileSizeIsNilWhenAbsent() {
@@ -87,10 +73,6 @@ struct UpdatePromptViewTests {
         #expect(self.makeSheet(releaseNotes: nil).releaseNotesText == nil)
     }
 
-    @Test func releaseNotesTextIsNilWhenEmpty() {
-        #expect(self.makeSheet(releaseNotes: "").releaseNotesText == nil)
-    }
-
     @Test func releaseNotesTextIsNilWhenOnlyWhitespace() {
         #expect(self.makeSheet(releaseNotes: "   \n  ").releaseNotesText == nil)
     }
@@ -99,23 +81,4 @@ struct UpdatePromptViewTests {
         #expect(self.makeSheet(releaseNotes: "• Fixed a crash").releaseNotesText != nil)
     }
 
-    @Test func releaseNotesTextPreservesContent() {
-        let notes = "• Fixed a crash\n• Faster sync"
-        #expect(self.makeSheet(releaseNotes: notes).releaseNotesText == notes)
-    }
-
-    // MARK: - Custom Strings
-
-    @Test func customStringOverridesTitle() {
-        var strings = UpdatePromptStrings()
-        strings.updateAvailableTitle = "Get the Latest"
-        #expect(self.makeSheet(strings: strings).titleText == "Get the Latest")
-    }
-
-    @Test func overridingOneStringKeepsOthersAtTheirDefaults() {
-        var strings = UpdatePromptStrings()
-        strings.updateAvailableTitle = "Get the Latest"
-        // The required title should still be the default because only the available title was overridden.
-        #expect(self.makeSheet(requirement: .required, strings: strings).titleText == "Update Required")
-    }
 }

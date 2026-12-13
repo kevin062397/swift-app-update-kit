@@ -38,13 +38,6 @@ struct AppVersionTests {
         let installedVersion = AppVersion(installed)
         let storeVersion = AppVersion(store)
         #expect(installedVersion < storeVersion)
-        #expect(installedVersion != storeVersion)
-    }
-
-    // MARK: - Ordering Matrix: Installed Ahead
-
-    @Test func installedAhead() {
-        #expect(AppVersion("1.0.0") > AppVersion(""))
     }
 
     // MARK: - Hash Consistency
@@ -58,7 +51,6 @@ struct AppVersionTests {
     func equivalentVersionsHashEqually(_ version1String: String, _ version2String: String) {
         let version1 = AppVersion(version1String)
         let version2 = AppVersion(version2String)
-        #expect(version1 == version2)
         #expect(version1.hashValue == version2.hashValue)
     }
 

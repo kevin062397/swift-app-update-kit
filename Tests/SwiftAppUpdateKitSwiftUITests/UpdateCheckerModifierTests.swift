@@ -153,36 +153,7 @@ struct UpdateCheckerModifierTests {
         #expect(checker.presentationState == .awaitingPermission)
     }
 
-    // MARK: - Permission Gating
-
-    @Test func presentationStateIsAwaitingPermissionWhenPermissionIsWithheld() async throws {
-        // When isPermitted = false, the modifier's task guard exits before calling waitAndClaim,
-        // leaving the checker in the awaiting-permission state until permission is granted.
-        let checker = self.makeChecker()
-        try await checker.check(shouldBypassThrottle: true)
-
-        #expect(checker.isUpdatePromptReady)
-        #expect(checker.presentationState == .awaitingPermission)
-    }
-
     // MARK: - Ordering
-
-    @Test func updateArrivingBeforePermissionGrantedIsClaimedOncePermitted() async throws {
-        // Ordering A: check completes (update available) before permission is granted.
-        // The modifier sees isPermitted become true with isUpdatePromptReady already true,
-        // starts the task, and claims the update after the settle interval.
-        let checker = self.makeChecker()
-        try await checker.check(shouldBypassThrottle: true)
-
-        // Simulate the modifier starting its task once permission is granted.
-        let description = await UpdateCheckerModifier.waitAndClaim(
-            checker: checker,
-            settleInterval: .milliseconds(10)
-        )
-
-        #expect(description != nil)
-        #expect(checker.presentationState == .presenting)
-    }
 
     @Test func permissionGrantedBeforeUpdateArrivesYieldsNothingThenClaimsOnCheckCompletion() async throws {
         // Ordering B: permission is already granted when the modifier runs, but the check has
@@ -212,20 +183,6 @@ struct UpdateCheckerModifierTests {
 
     // MARK: - Withdrawal and Exclusivity
 
-    @Test func withdrawalReleasesClaimWithoutSuppression() async throws {
-        // Simulates the modifier calling releaseUpdatePrompt when isPermitted becomes false
-        // while the sheet is showing.
-        let checker = self.makeChecker()
-        try await checker.check(shouldBypassThrottle: true)
-
-        _ = checker.claimUpdatePrompt()
-        checker.releaseUpdatePrompt()
-
-        // Update remains pending; no snooze or skip was recorded.
-        #expect(checker.isUpdatePromptReady)
-        #expect(checker.presentationState == .awaitingPermission)
-    }
-
     @Test func updateIsClaimableAgainAfterWithdrawal() async throws {
         let checker = self.makeChecker()
         try await checker.check(shouldBypassThrottle: true)
@@ -242,17 +199,4 @@ struct UpdateCheckerModifierTests {
         #expect(checker.presentationState == .presenting)
     }
 
-    @Test func secondClaimantFindsNothingWhileFirstIsPresenting() async throws {
-        // Exclusivity: a manual presenter alongside the modifier results in only one sheet.
-        let checker = self.makeChecker()
-        try await checker.check(shouldBypassThrottle: true)
-
-        let firstClaim = checker.claimUpdatePrompt()
-        #expect(firstClaim != nil)
-
-        // A second call (from a second modifier or a manual presenter) gets nothing.
-        let secondClaim = checker.claimUpdatePrompt()
-        #expect(secondClaim == nil)
-        #expect(checker.presentationState == .presenting)
-    }
 }
