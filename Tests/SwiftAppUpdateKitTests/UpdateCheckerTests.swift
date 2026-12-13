@@ -113,7 +113,7 @@ private struct MockURLOpener: URLOpener {
 // MARK: - Tests
 
 @MainActor struct UpdateCheckerTests {
-    private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000)
+    private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000.0)
 
     private static let installedVersionString = "1.4.2"
     private static let storeVersionString = "1.5.0"
@@ -132,7 +132,7 @@ private struct MockURLOpener: URLOpener {
             versionString: versionString,
             version: AppVersion(versionString),
             minimumOperatingSystemVersion: AppVersion("17.0"),
-            releaseDate: Date(timeIntervalSinceReferenceDate: 0),
+            releaseDate: Date(timeIntervalSinceReferenceDate: 0.0),
             productPageURL: URL(string: "https://apps.apple.com/app/id123456")!,
             releaseNotes: nil,
             artworkURL: nil,
@@ -242,7 +242,7 @@ private struct MockURLOpener: URLOpener {
         let snoozeExpiry = await store.snoozeExpiry(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
-            snoozeInterval: 86400
+            snoozeInterval: 86400.0
         )
         #expect(isSkipped == false)
         #expect(snoozeExpiry == nil)
@@ -311,7 +311,7 @@ private struct MockURLOpener: URLOpener {
         let expiry = await store.snoozeExpiry(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
-            snoozeInterval: 86400
+            snoozeInterval: 86400.0
         )
         #expect(expiry != nil)
         #expect(!checker.isUpdatePromptReady)
@@ -369,7 +369,7 @@ private struct MockURLOpener: URLOpener {
         let snoozeExpiry = await store.snoozeExpiry(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
-            snoozeInterval: 86400
+            snoozeInterval: 86400.0
         )
         #expect(snoozeExpiry == nil)
     }
@@ -408,7 +408,7 @@ private struct MockURLOpener: URLOpener {
 
     @Test func snoozedVersionSetsAvailableUpdateOnNextCheck() async throws {
         let store = InMemoryPromptStateStore()
-        let expiry = self.referenceDate.addingTimeInterval(3600)
+        let expiry = self.referenceDate.addingTimeInterval(3600.0)
         await store.recordSnooze(for: Self.storeVersionString, expiry: expiry)
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, promptStateStore: store)
@@ -506,7 +506,7 @@ private struct MockURLOpener: URLOpener {
         #expect(firstAvailableUpdate != nil)
 
         let outcome = try await checker.check()
-        let nextEligibleDate = self.referenceDate.addingTimeInterval(86_400)
+        let nextEligibleDate = self.referenceDate.addingTimeInterval(86400.0)
         #expect(outcome == .suppressed(.throttled(nextEligibleDate: nextEligibleDate)))
         #expect(checker.availableUpdate == firstAvailableUpdate)
     }
@@ -570,7 +570,7 @@ private struct MockURLOpener: URLOpener {
         let snoozeExpiry = await store.snoozeExpiry(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
-            snoozeInterval: 86400
+            snoozeInterval: 86400.0
         )
         #expect(isSkipped == false)
         #expect(snoozeExpiry == nil)

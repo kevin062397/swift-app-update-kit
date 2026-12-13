@@ -10,7 +10,7 @@ import OSLog
 
 /// The production update source that queries the iTunes Lookup API.
 struct AppStoreUpdateSource: UpdateSource {
-    private static let requestTimeoutInterval: TimeInterval = 15
+    private static let requestTimeoutInterval: TimeInterval = 15.0
     private static let defaultRetryDelay: Duration = .seconds(2)
     private static let responseBodyPreviewLimit = 2048
 

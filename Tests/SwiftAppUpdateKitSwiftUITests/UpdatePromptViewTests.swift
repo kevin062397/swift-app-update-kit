@@ -24,7 +24,7 @@ struct UpdatePromptViewTests {
             versionString: "1.5.0",
             version: AppVersion("1.5.0"),
             minimumOperatingSystemVersion: AppVersion("17.0"),
-            releaseDate: Date(timeIntervalSinceReferenceDate: 0),
+            releaseDate: Date(timeIntervalSinceReferenceDate: 0.0),
             productPageURL: URL(string: "https://apps.apple.com/app/id123456")!,
             releaseNotes: releaseNotes,
             artworkURL: nil,

@@ -74,8 +74,8 @@ private struct MockAppStoreLanguageResolver: AppStoreLanguageResolver {
 // MARK: - Tests
 
 struct UpdateCheckPipelineTests {
-    private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000)
-    private let oneDayInSeconds: TimeInterval = 86400
+    private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000.0)
+    private let oneDayInSeconds: TimeInterval = 86400.0
 
     private static let installedVersionString = "1.4.2"
     private static let storeVersionString = "1.5.0"
@@ -90,7 +90,7 @@ struct UpdateCheckPipelineTests {
     private func makeStoreMetadata(
         versionString: String = storeVersionString,
         minimumOSVersionString: String = "17.0",
-        releaseDate: Date = Date(timeIntervalSinceReferenceDate: 0)
+        releaseDate: Date = Date(timeIntervalSinceReferenceDate: 0.0)
     ) -> AppStoreMetadata {
         return AppStoreMetadata(
             trackID: 123_456,
@@ -125,9 +125,9 @@ struct UpdateCheckPipelineTests {
         currentOSVersionString: String = "17.0",
         shouldBypassThrottle: Bool = false,
         shouldBypassProductionBuildCheck: Bool = false,
-        throttleInterval: TimeInterval = 86400,
-        snoozeInterval: TimeInterval = 86400,
-        minimumReleaseAge: TimeInterval = 86400
+        throttleInterval: TimeInterval = 86400.0,
+        snoozeInterval: TimeInterval = 86400.0,
+        minimumReleaseAge: TimeInterval = 86400.0
     ) -> UpdateCheckPipeline {
         let resolvedBundleMetadata = bundleMetadata ?? self.makeBundleMetadata()
         return UpdateCheckPipeline(
@@ -155,7 +155,7 @@ struct UpdateCheckPipelineTests {
 
     @Test func withinThrottleWindowIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
-        let lastCheck = self.referenceDate.addingTimeInterval(-3600)  // 1 h ago
+        let lastCheck = self.referenceDate.addingTimeInterval(-3600.0)  // 1 h ago
         await store.recordLastCheckDate(lastCheck)
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(
@@ -173,7 +173,7 @@ struct UpdateCheckPipelineTests {
 
     @Test func outsideThrottleWindowContinues() async throws {
         let store = InMemoryPromptStateStore()
-        let lastCheck = self.referenceDate.addingTimeInterval(-self.oneDayInSeconds - 1)
+        let lastCheck = self.referenceDate.addingTimeInterval(-self.oneDayInSeconds - 1.0)
         await store.recordLastCheckDate(lastCheck)
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(
@@ -200,7 +200,7 @@ struct UpdateCheckPipelineTests {
 
     @Test func throttleOverrideSkipsThrottleGate() async throws {
         let store = InMemoryPromptStateStore()
-        let lastCheck = self.referenceDate.addingTimeInterval(-3600)  // within window
+        let lastCheck = self.referenceDate.addingTimeInterval(-3600.0)  // within window
         await store.recordLastCheckDate(lastCheck)
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(
@@ -389,7 +389,7 @@ struct UpdateCheckPipelineTests {
 
     @Test func tooRecentReleaseIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
-        let recentReleaseDate = self.referenceDate.addingTimeInterval(-3600)  // 1 h ago
+        let recentReleaseDate = self.referenceDate.addingTimeInterval(-3600.0)  // 1 h ago
         let metadata = self.makeStoreMetadata(releaseDate: recentReleaseDate)
         let source = MockUpdateSource(result: .success(metadata))
         let pipeline = self.makePipeline(
@@ -530,7 +530,7 @@ struct UpdateCheckPipelineTests {
 
     @Test func snoozedOptionalVersionIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
-        let expiry = self.referenceDate.addingTimeInterval(3600)  // 1 h from now
+        let expiry = self.referenceDate.addingTimeInterval(3600.0)  // 1 h from now
         await store.recordSnooze(for: Self.storeVersionString, expiry: expiry)
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(

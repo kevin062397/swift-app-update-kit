@@ -75,9 +75,9 @@ public struct UpdateCheckConfiguration: Sendable {
     /// - Parameter shouldBypassProductionBuildCheck: When `true`, skips the production-build gate. Defaults to `false`.
     public init(
         policy: UpdatePolicy,
-        throttleInterval: TimeInterval = 86400,
-        snoozeInterval: TimeInterval = 86400,
-        minimumReleaseAge: TimeInterval = 86400,
+        throttleInterval: TimeInterval = 86400.0,
+        snoozeInterval: TimeInterval = 86400.0,
+        minimumReleaseAge: TimeInterval = 86400.0,
         shouldBypassProductionBuildCheck: Bool = false
     ) {
         self.policy = policy

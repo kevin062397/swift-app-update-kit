@@ -12,8 +12,8 @@ import Testing
 
 struct PromptStateStoreTests {
     // A fixed reference date so tests do not depend on the real system clock.
-    private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000)
-    private let oneDayInSeconds: TimeInterval = 86400
+    private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000.0)
+    private let oneDayInSeconds: TimeInterval = 86400.0
 
     // MARK: - Snooze Expiry
 
@@ -48,7 +48,7 @@ struct PromptStateStoreTests {
     @Test func snoozeExpiryBeyondOneIntervalInFutureIsClamped() async {
         let store = InMemoryPromptStateStore()
         // Expiry is two days in the future — more than one snooze interval ahead.
-        let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds * 2)
+        let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds * 2.0)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
 
         let result = await store.snoozeExpiry(
@@ -63,7 +63,7 @@ struct PromptStateStoreTests {
     @Test func snoozeExpiryWithinOneIntervalInFutureIsNotClamped() async {
         let store = InMemoryPromptStateStore()
         // Expiry is twelve hours in the future — within the one-day snooze interval.
-        let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds / 2)
+        let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds / 2.0)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
 
         let result = await store.snoozeExpiry(
