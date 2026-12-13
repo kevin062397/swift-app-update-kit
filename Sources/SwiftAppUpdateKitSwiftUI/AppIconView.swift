@@ -32,7 +32,7 @@ struct AppIconView: View {
 
     var body: some View {
         Group {
-            if let image = self.image {
+            if let image {
                 Image(uiImage: image)
                     .resizable()
                     .aspectRatio(contentMode: .fill)

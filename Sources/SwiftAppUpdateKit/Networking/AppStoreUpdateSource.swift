@@ -217,7 +217,7 @@ struct AppStoreUpdateSource: UpdateSource {
         if let countryCode = storefrontCountryCode {
             queryItems.append(URLQueryItem(name: "country", value: countryCode.lowercased()))
         }
-        if let languageCode = languageCode {
+        if let languageCode {
             queryItems.append(URLQueryItem(name: "lang", value: languageCode.lowercased()))
         }
         components.queryItems = queryItems
