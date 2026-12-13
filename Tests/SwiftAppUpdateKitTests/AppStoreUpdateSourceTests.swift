@@ -78,7 +78,8 @@ struct AppStoreUpdateSourceTests {
 
     // MARK: - URL Construction
 
-    @Test func lookupURLAlwaysIncludesBundleIdentifier() async {
+    @Test
+    func lookupURLAlwaysIncludesBundleIdentifier() async {
         let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -94,7 +95,8 @@ struct AppStoreUpdateSourceTests {
         #expect(items.contains(URLQueryItem(name: "bundleId", value: "com.example.app")))
     }
 
-    @Test func lookupURLOmitsCountryWhenStorefrontIsNil() async {
+    @Test
+    func lookupURLOmitsCountryWhenStorefrontIsNil() async {
         let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -110,7 +112,8 @@ struct AppStoreUpdateSourceTests {
         #expect(!items.contains(where: { $0.name == "country" }))
     }
 
-    @Test func lookupURLIncludesCountryWhenStorefrontIsProvided() async {
+    @Test
+    func lookupURLIncludesCountryWhenStorefrontIsProvided() async {
         let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -127,7 +130,8 @@ struct AppStoreUpdateSourceTests {
         #expect(items.contains(URLQueryItem(name: "country", value: "jp")))
     }
 
-    @Test func lookupURLIncludesLanguageWhenProvided() async {
+    @Test
+    func lookupURLIncludesLanguageWhenProvided() async {
         let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -143,7 +147,8 @@ struct AppStoreUpdateSourceTests {
         #expect(items.contains(URLQueryItem(name: "lang", value: "zh_cn")))
     }
 
-    @Test func lookupURLKeepsStorefrontAndLanguageIndependent() async {
+    @Test
+    func lookupURLKeepsStorefrontAndLanguageIndependent() async {
         let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -160,7 +165,8 @@ struct AppStoreUpdateSourceTests {
         #expect(items.contains(URLQueryItem(name: "lang", value: "en_us")))
     }
 
-    @Test func unsupportedLanguageResponseTriesNextLanguageCode() async throws {
+    @Test
+    func unsupportedLanguageResponseTriesNextLanguageCode() async throws {
         let session = MockSession([
             .success((self.unsupportedLanguageResponseData, self.httpResponse(statusCode: 200))),
             .success((self.validResponseData, self.httpResponse(statusCode: 200))),
@@ -184,7 +190,8 @@ struct AppStoreUpdateSourceTests {
         #expect(secondRequestItems.contains(URLQueryItem(name: "lang", value: "fr")))
     }
 
-    @Test func unsupportedLanguageResponsesFallBackToRequestWithoutLanguage() async throws {
+    @Test
+    func unsupportedLanguageResponsesFallBackToRequestWithoutLanguage() async throws {
         let session = MockSession([
             .success((self.unsupportedLanguageResponseData, self.httpResponse(statusCode: 200))),
             .success((self.unsupportedLanguageResponseData, self.httpResponse(statusCode: 200))),
@@ -211,7 +218,8 @@ struct AppStoreUpdateSourceTests {
         #expect(!thirdRequestItems.contains(where: { $0.name == "lang" }))
     }
 
-    @Test func requestBypassesURLCache() async {
+    @Test
+    func requestBypassesURLCache() async {
         let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -228,7 +236,8 @@ struct AppStoreUpdateSourceTests {
 
     // MARK: - Retry Policy
 
-    @Test func transportFailureIsRetried() async {
+    @Test
+    func transportFailureIsRetried() async {
         let session = MockSession([
             .failure(URLError(.notConnectedToInternet)),
             .success((self.validResponseData, self.httpResponse(statusCode: 200))),
@@ -246,7 +255,8 @@ struct AppStoreUpdateSourceTests {
         #expect(requestCount == 2)
     }
 
-    @Test func serverErrorAbove500IsRetried() async {
+    @Test
+    func serverErrorAbove500IsRetried() async {
         let session = MockSession([
             .success((Data(), self.httpResponse(statusCode: 503))),
             .success((self.validResponseData, self.httpResponse(statusCode: 200))),
@@ -264,7 +274,8 @@ struct AppStoreUpdateSourceTests {
         #expect(requestCount == 2)
     }
 
-    @Test func serverErrorBelow500IsNotRetried() async {
+    @Test
+    func serverErrorBelow500IsNotRetried() async {
         let session = MockSession([
             .success((Data(), self.httpResponse(statusCode: 404)))
         ])
@@ -288,7 +299,8 @@ struct AppStoreUpdateSourceTests {
         #expect(requestCount == 1)
     }
 
-    @Test func decodingFailureIsNotRetried() async {
+    @Test
+    func decodingFailureIsNotRetried() async {
         let truncatedPayload = Data("{}".utf8)
         let session = MockSession([
             .success((truncatedPayload, self.httpResponse(statusCode: 200)))
@@ -313,7 +325,8 @@ struct AppStoreUpdateSourceTests {
         #expect(requestCount == 1)
     }
 
-    @Test func secondAttemptFailureIsPropagated() async {
+    @Test
+    func secondAttemptFailureIsPropagated() async {
         let session = MockSession([
             .failure(URLError(.notConnectedToInternet)),
             .success((Data(), self.httpResponse(statusCode: 503))),
@@ -338,7 +351,8 @@ struct AppStoreUpdateSourceTests {
         #expect(requestCount == 2)
     }
 
-    @Test func successfulResponseDecodes() async throws {
+    @Test
+    func successfulResponseDecodes() async throws {
         let session = MockSession([
             .success((self.validResponseData, self.httpResponse(statusCode: 200)))
         ])

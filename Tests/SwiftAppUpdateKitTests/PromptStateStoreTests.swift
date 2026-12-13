@@ -17,7 +17,8 @@ struct PromptStateStoreTests {
 
     // MARK: - Snooze Expiry
 
-    @Test func snoozeExpiryIsReturnedForSnoozedVersion() async {
+    @Test
+    func snoozeExpiryIsReturnedForSnoozedVersion() async {
         let store = InMemoryPromptStateStore()
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
@@ -31,7 +32,8 @@ struct PromptStateStoreTests {
         #expect(result == expiry)
     }
 
-    @Test func snoozeExpiryIsNilForVersionWithNoSnoozeRecorded() async {
+    @Test
+    func snoozeExpiryIsNilForVersionWithNoSnoozeRecorded() async {
         let store = InMemoryPromptStateStore()
 
         let result = await store.snoozeExpiry(
@@ -45,7 +47,8 @@ struct PromptStateStoreTests {
 
     // MARK: - Clock-Skew Clamps
 
-    @Test func snoozeExpiryBeyondOneIntervalInFutureIsClamped() async {
+    @Test
+    func snoozeExpiryBeyondOneIntervalInFutureIsClamped() async {
         let store = InMemoryPromptStateStore()
         // Expiry is two days in the future — more than one snooze interval ahead.
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds * 2.0)
@@ -60,7 +63,8 @@ struct PromptStateStoreTests {
         #expect(result == nil)
     }
 
-    @Test func snoozeExpiryWithinOneIntervalInFutureIsNotClamped() async {
+    @Test
+    func snoozeExpiryWithinOneIntervalInFutureIsNotClamped() async {
         let store = InMemoryPromptStateStore()
         // Expiry is twelve hours in the future — within the one-day snooze interval.
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds / 2.0)
@@ -75,7 +79,8 @@ struct PromptStateStoreTests {
         #expect(result == expiry)
     }
 
-    @Test func futureLastCheckDateIsTreatedAsNoCheckRecorded() async {
+    @Test
+    func futureLastCheckDateIsTreatedAsNoCheckRecorded() async {
         let store = InMemoryPromptStateStore()
         // A timestamp ahead of the queried currentDate: the device clock moved backward.
         let futureDate = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
@@ -86,7 +91,8 @@ struct PromptStateStoreTests {
         #expect(result == nil)
     }
 
-    @Test func pastLastCheckDateIsReturnedNormally() async {
+    @Test
+    func pastLastCheckDateIsReturnedNormally() async {
         let store = InMemoryPromptStateStore()
         let pastDate = self.referenceDate.addingTimeInterval(-self.oneDayInSeconds)
         await store.recordLastCheckDate(pastDate)
@@ -98,7 +104,8 @@ struct PromptStateStoreTests {
 
     // MARK: - Skip Persistence
 
-    @Test func skippedVersionIsRecognizedAsSkipped() async {
+    @Test
+    func skippedVersionIsRecognizedAsSkipped() async {
         let store = InMemoryPromptStateStore()
         await store.recordSkip(for: "1.5.0")
 
@@ -107,7 +114,8 @@ struct PromptStateStoreTests {
         #expect(result == true)
     }
 
-    @Test func unskippedVersionIsNotRecognizedAsSkipped() async {
+    @Test
+    func unskippedVersionIsNotRecognizedAsSkipped() async {
         let store = InMemoryPromptStateStore()
 
         let result = await store.isVersionSkipped("1.5.0")
@@ -115,7 +123,8 @@ struct PromptStateStoreTests {
         #expect(result == false)
     }
 
-    @Test func newerVersionIsNotAffectedByOlderVersionSkip() async {
+    @Test
+    func newerVersionIsNotAffectedByOlderVersionSkip() async {
         let store = InMemoryPromptStateStore()
         await store.recordSkip(for: "1.5.0")
 
@@ -126,7 +135,8 @@ struct PromptStateStoreTests {
 
     // MARK: - Pruning
 
-    @Test func pruningRemovesEntriesForVersionsOrderingBeforeCurrentStoreVersion() async {
+    @Test
+    func pruningRemovesEntriesForVersionsOrderingBeforeCurrentStoreVersion() async {
         let store = InMemoryPromptStateStore()
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordSnooze(for: "1.4.0", expiry: expiry)
@@ -144,7 +154,8 @@ struct PromptStateStoreTests {
         #expect(skipResult == false)
     }
 
-    @Test func pruningKeepsEntriesForCurrentStoreVersionAndNewer() async {
+    @Test
+    func pruningKeepsEntriesForCurrentStoreVersionAndNewer() async {
         let store = InMemoryPromptStateStore()
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
@@ -174,7 +185,8 @@ struct PromptStateStoreTests {
 
     // MARK: - In-Memory Fallback
 
-    @Test func unavailableDefaultsSuiteFallsBackToInMemoryStoreWithoutCrashing() async {
+    @Test
+    func unavailableDefaultsSuiteFallsBackToInMemoryStoreWithoutCrashing() async {
         // UserDefaults.globalDomain ("NSGlobalDomain") cannot be opened as a suite,
         // so the factory returns an in-memory store instead.
         let store = UserDefaultsPromptStateStore.make(suiteName: UserDefaults.globalDomain)

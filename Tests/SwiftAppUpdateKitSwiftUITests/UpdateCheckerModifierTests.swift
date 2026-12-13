@@ -108,7 +108,8 @@ struct UpdateCheckerModifierTests {
 
     // MARK: - Settle Interval and Claiming
 
-    @Test func updateIsClaimedAfterSettleInterval() async throws {
+    @Test
+    func updateIsClaimedAfterSettleInterval() async throws {
         let checker = self.makeChecker()
         try await checker.check(shouldBypassThrottle: true)
 
@@ -121,7 +122,8 @@ struct UpdateCheckerModifierTests {
         #expect(checker.presentationState == .presenting)
     }
 
-    @Test func nothingIsClaimedWhenNoPendingUpdateExists() async throws {
+    @Test
+    func nothingIsClaimedWhenNoPendingUpdateExists() async throws {
         // Store version equals installed version, so no update is found.
         let checker = self.makeChecker(storeVersionString: Self.installedVersionString)
         try await checker.check(shouldBypassThrottle: true)
@@ -135,7 +137,8 @@ struct UpdateCheckerModifierTests {
         #expect(!checker.isUpdatePromptReady)
     }
 
-    @Test func cancellationDuringSettleIntervalPreventsClaim() async throws {
+    @Test
+    func cancellationDuringSettleIntervalPreventsClaim() async throws {
         let checker = self.makeChecker()
         try await checker.check(shouldBypassThrottle: true)
 
@@ -155,7 +158,8 @@ struct UpdateCheckerModifierTests {
 
     // MARK: - Ordering
 
-    @Test func permissionGrantedBeforeUpdateArrivesYieldsNothingThenClaimsOnCheckCompletion() async throws {
+    @Test
+    func permissionGrantedBeforeUpdateArrivesYieldsNothingThenClaimsOnCheckCompletion() async throws {
         // Ordering B: permission is already granted when the modifier runs, but the check has
         // not yet completed. waitAndClaim finds nothing to claim and returns nil. Once the check
         // completes, the modifier's task(id:) re-triggers (shouldAttemptPresentation becomes
@@ -183,7 +187,8 @@ struct UpdateCheckerModifierTests {
 
     // MARK: - Withdrawal and Exclusivity
 
-    @Test func updateIsClaimableAgainAfterWithdrawal() async throws {
+    @Test
+    func updateIsClaimableAgainAfterWithdrawal() async throws {
         let checker = self.makeChecker()
         try await checker.check(shouldBypassThrottle: true)
 

@@ -41,7 +41,8 @@ struct BuildEnvironmentDetectorTests {
         )
     }
 
-    @Test func debugBuildIsDevelopmentWithoutEnvironmentLookup() async {
+    @Test
+    func debugBuildIsDevelopmentWithoutEnvironmentLookup() async {
         let lookupCounter = EnvironmentLookupCounter()
         let strategy = self.makeStrategy(isDebugBuild: true, lookupCounter: lookupCounter)
 
@@ -49,7 +50,8 @@ struct BuildEnvironmentDetectorTests {
         #expect(await lookupCounter.count == 0)
     }
 
-    @Test func simulatorBuildIsDevelopmentWithoutEnvironmentLookup() async {
+    @Test
+    func simulatorBuildIsDevelopmentWithoutEnvironmentLookup() async {
         let lookupCounter = EnvironmentLookupCounter()
         let strategy = self.makeStrategy(isRunningInSimulator: true, lookupCounter: lookupCounter)
 
@@ -57,7 +59,8 @@ struct BuildEnvironmentDetectorTests {
         #expect(await lookupCounter.count == 0)
     }
 
-    @Test func debuggerAttachedBuildIsDevelopmentWithoutEnvironmentLookup() async {
+    @Test
+    func debuggerAttachedBuildIsDevelopmentWithoutEnvironmentLookup() async {
         let lookupCounter = EnvironmentLookupCounter()
         let strategy = self.makeStrategy(isDebuggerAttached: true, lookupCounter: lookupCounter)
 
@@ -65,22 +68,26 @@ struct BuildEnvironmentDetectorTests {
         #expect(await lookupCounter.count == 0)
     }
 
-    @Test func flightBuildIsTest() async {
+    @Test
+    func flightBuildIsTest() async {
         let strategy = self.makeStrategy(environment: .sandbox)
         #expect(await strategy.environment() == .test)
     }
 
-    @Test func xcodeBuildIsDevelopment() async {
+    @Test
+    func xcodeBuildIsDevelopment() async {
         let strategy = self.makeStrategy(environment: .xcode)
         #expect(await strategy.environment() == .development)
     }
 
-    @Test func productionBuildIsProduction() async {
+    @Test
+    func productionBuildIsProduction() async {
         let strategy = self.makeStrategy(environment: .production)
         #expect(await strategy.environment() == .production)
     }
 
-    @Test func failedEnvironmentLookupFallsBackToProduction() async {
+    @Test
+    func failedEnvironmentLookupFallsBackToProduction() async {
         let strategy = self.makeStrategy(environmentLookupFails: true)
         #expect(await strategy.environment() == .production)
     }

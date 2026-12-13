@@ -12,33 +12,40 @@ import Testing
 struct StorefrontResolverTests {
     // MARK: - Mapping Table
 
-    @Test func storefrontCodeUSAMapsToUS() {
+    @Test
+    func storefrontCodeUSAMapsToUS() {
         #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "USA") == "US")
     }
 
-    @Test func storefrontCodeGBRMapsToGB() {
+    @Test
+    func storefrontCodeGBRMapsToGB() {
         #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "GBR") == "GB")
     }
 
-    @Test func storefrontCodeJPNMapsToJP() {
+    @Test
+    func storefrontCodeJPNMapsToJP() {
         #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "JPN") == "JP")
     }
 
-    @Test func storefrontCodeDEUMapsToDE() {
+    @Test
+    func storefrontCodeDEUMapsToDE() {
         #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "DEU") == "DE")
     }
 
-    @Test func storefrontCodeTWNMapsToTW() {
+    @Test
+    func storefrontCodeTWNMapsToTW() {
         #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "TWN") == "TW")
     }
 
-    @Test func unknownThreeLetterCodeReturnsNilFromTable() {
+    @Test
+    func unknownThreeLetterCodeReturnsNilFromTable() {
         #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "XYZ") == nil)
     }
 
     // MARK: - Fallback Chain
 
-    @Test func storefrontCodeResolvedFromStoreKitThreeLetterCode() async {
+    @Test
+    func storefrontCodeResolvedFromStoreKitThreeLetterCode() async {
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { "DEU" },
             fetchDeviceRegionCode: { nil }
@@ -47,7 +54,8 @@ struct StorefrontResolverTests {
         #expect(result == "DE")
     }
 
-    @Test func deviceRegionUsedWhenStoreKitIsUnavailable() async {
+    @Test
+    func deviceRegionUsedWhenStoreKitIsUnavailable() async {
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { nil },
             fetchDeviceRegionCode: { "FR" }
@@ -56,7 +64,8 @@ struct StorefrontResolverTests {
         #expect(result == "FR")
     }
 
-    @Test func deviceRegionUsedWhenStoreKitCodeIsNotInTable() async {
+    @Test
+    func deviceRegionUsedWhenStoreKitCodeIsNotInTable() async {
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { "XYZ" },
             fetchDeviceRegionCode: { "AU" }
@@ -65,7 +74,8 @@ struct StorefrontResolverTests {
         #expect(result == "AU")
     }
 
-    @Test func nilReturnedWhenBothStoreKitAndDeviceRegionAreUnavailable() async {
+    @Test
+    func nilReturnedWhenBothStoreKitAndDeviceRegionAreUnavailable() async {
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { nil },
             fetchDeviceRegionCode: { nil }
@@ -74,7 +84,8 @@ struct StorefrontResolverTests {
         #expect(result == nil)
     }
 
-    @Test func numericDeviceRegionCodeIsIgnored() async {
+    @Test
+    func numericDeviceRegionCodeIsIgnored() async {
         // Locale identifiers like "419" (Latin America) must not be used as country codes.
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { nil },
@@ -84,7 +95,8 @@ struct StorefrontResolverTests {
         #expect(result == nil)
     }
 
-    @Test func deviceRegionCodeIsUppercased() async {
+    @Test
+    func deviceRegionCodeIsUppercased() async {
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { nil },
             fetchDeviceRegionCode: { "us" }
@@ -93,7 +105,8 @@ struct StorefrontResolverTests {
         #expect(result == "US")
     }
 
-    @Test func storeKitResultTakesPrecedenceOverDeviceRegion() async {
+    @Test
+    func storeKitResultTakesPrecedenceOverDeviceRegion() async {
         let strategy = StorefrontResolutionStrategy(
             fetchStorefrontThreeLetterCode: { "JPN" },
             fetchDeviceRegionCode: { "US" }

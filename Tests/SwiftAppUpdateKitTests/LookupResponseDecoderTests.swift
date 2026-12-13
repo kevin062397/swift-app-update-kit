@@ -93,7 +93,8 @@ struct LookupResponseDecoderTests {
 
     // MARK: - Tests
 
-    @Test func normalResponseDecodesSuccessfully() throws {
+    @Test
+    func normalResponseDecodesSuccessfully() throws {
         let metadata = try LookupResponseDecoder.decode(
             self.data(from: self.normalResponseFixture),
             expectedBundleIdentifier: self.bundleIdentifier
@@ -106,7 +107,8 @@ struct LookupResponseDecoderTests {
         #expect(metadata.productPageURL == URL(string: "https://apps.apple.com/us/app/example-app/id1234567890"))
     }
 
-    @Test func emptyResultSetReportsAbsentFromStorefront() {
+    @Test
+    func emptyResultSetReportsAbsentFromStorefront() {
         #expect(throws: LookupDecodeError.absentFromStorefront) {
             try LookupResponseDecoder.decode(
                 self.data(from: self.emptyResultSetFixture),
@@ -115,7 +117,8 @@ struct LookupResponseDecoderTests {
         }
     }
 
-    @Test func absentReleaseNotesDoesNotFailDecodeAndYieldsNil() throws {
+    @Test
+    func absentReleaseNotesDoesNotFailDecodeAndYieldsNil() throws {
         let metadata = try LookupResponseDecoder.decode(
             self.data(from: self.absentReleaseNotesFixture),
             expectedBundleIdentifier: self.bundleIdentifier
@@ -123,7 +126,8 @@ struct LookupResponseDecoderTests {
         #expect(metadata.releaseNotes == nil)
     }
 
-    @Test func downloadSizeDecodedFromStringOfDigits() throws {
+    @Test
+    func downloadSizeDecodedFromStringOfDigits() throws {
         let metadata = try LookupResponseDecoder.decode(
             self.data(from: self.normalResponseFixture),
             expectedBundleIdentifier: self.bundleIdentifier
@@ -131,7 +135,8 @@ struct LookupResponseDecoderTests {
         #expect(metadata.fileSizeInBytes == 44_039_168)
     }
 
-    @Test func mismatchedBundleIdentifierReportsIdentityMismatch() {
+    @Test
+    func mismatchedBundleIdentifierReportsIdentityMismatch() {
         #expect(throws: LookupDecodeError.identityMismatch) {
             try LookupResponseDecoder.decode(
                 self.data(from: self.mismatchedBundleIdentifierFixture),
@@ -140,7 +145,8 @@ struct LookupResponseDecoderTests {
         }
     }
 
-    @Test func truncatedPayloadReportsMalformedResponse() {
+    @Test
+    func truncatedPayloadReportsMalformedResponse() {
         #expect(throws: LookupDecodeError.malformedResponse) {
             try LookupResponseDecoder.decode(
                 self.data(from: self.truncatedPayloadFixture),

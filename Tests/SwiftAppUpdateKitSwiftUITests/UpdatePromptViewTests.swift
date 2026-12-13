@@ -59,25 +59,30 @@ struct UpdatePromptViewTests {
 
     // MARK: - Download Size
 
-    @Test func formattedFileSizeIsNilWhenAbsent() {
+    @Test
+    func formattedFileSizeIsNilWhenAbsent() {
         #expect(self.makeSheet(fileSizeInBytes: nil).formattedFileSize == nil)
     }
 
-    @Test func formattedFileSizeIsNonNilWhenPresent() {
+    @Test
+    func formattedFileSizeIsNonNilWhenPresent() {
         #expect(self.makeSheet(fileSizeInBytes: 44_039_168).formattedFileSize != nil)
     }
 
     // MARK: - Release Notes
 
-    @Test func releaseNotesTextIsNilWhenAbsent() {
+    @Test
+    func releaseNotesTextIsNilWhenAbsent() {
         #expect(self.makeSheet(releaseNotes: nil).releaseNotesText == nil)
     }
 
-    @Test func releaseNotesTextIsNilWhenOnlyWhitespace() {
+    @Test
+    func releaseNotesTextIsNilWhenOnlyWhitespace() {
         #expect(self.makeSheet(releaseNotes: "   \n  ").releaseNotesText == nil)
     }
 
-    @Test func releaseNotesTextIsNonNilWhenPresent() {
+    @Test
+    func releaseNotesTextIsNonNilWhenPresent() {
         #expect(self.makeSheet(releaseNotes: "• Fixed a crash").releaseNotesText != nil)
     }
 }

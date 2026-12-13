@@ -151,7 +151,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 1: Throttle
 
-    @Test func withinThrottleWindowIsSuppressed() async throws {
+    @Test
+    func withinThrottleWindowIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
         let lastCheck = self.referenceDate.addingTimeInterval(-3600.0)  // 1 h ago
         await store.recordLastCheckDate(lastCheck)
@@ -169,7 +170,8 @@ struct UpdateCheckPipelineTests {
         #expect(await source.callCount == 0)
     }
 
-    @Test func outsideThrottleWindowContinues() async throws {
+    @Test
+    func outsideThrottleWindowContinues() async throws {
         let store = InMemoryPromptStateStore()
         let lastCheck = self.referenceDate.addingTimeInterval(-self.oneDayInSeconds - 1.0)
         await store.recordLastCheckDate(lastCheck)
@@ -196,7 +198,8 @@ struct UpdateCheckPipelineTests {
         #expect(await source.callCount == 1)
     }
 
-    @Test func throttleOverrideSkipsThrottleGate() async throws {
+    @Test
+    func throttleOverrideSkipsThrottleGate() async throws {
         let store = InMemoryPromptStateStore()
         let lastCheck = self.referenceDate.addingTimeInterval(-3600.0)  // within window
         await store.recordLastCheckDate(lastCheck)
@@ -260,7 +263,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 3: Bundle Metadata
 
-    @Test func missingBundleMetadataThrows() async throws {
+    @Test
+    func missingBundleMetadataThrows() async throws {
         let store = InMemoryPromptStateStore()
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = UpdateCheckPipeline(
@@ -284,7 +288,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 4 & 5: Network Request and Check Time Recording
 
-    @Test func failedRequestDoesNotRecordCheckTime() async throws {
+    @Test
+    func failedRequestDoesNotRecordCheckTime() async throws {
         let store = InMemoryPromptStateStore()
         let source = MockUpdateSource(result: .failure(.networkUnreachable))
         let pipeline = self.makePipeline(
@@ -300,7 +305,8 @@ struct UpdateCheckPipelineTests {
         #expect(checkDate == nil)
     }
 
-    @Test func successfulRequestRecordsCheckTime() async throws {
+    @Test
+    func successfulRequestRecordsCheckTime() async throws {
         let store = InMemoryPromptStateStore()
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(
@@ -315,7 +321,8 @@ struct UpdateCheckPipelineTests {
         #expect(checkDate == self.referenceDate)
     }
 
-    @Test func successfulRequestPassesStorefrontAndLanguageToUpdateSource() async throws {
+    @Test
+    func successfulRequestPassesStorefrontAndLanguageToUpdateSource() async throws {
         let store = InMemoryPromptStateStore()
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(
@@ -331,7 +338,8 @@ struct UpdateCheckPipelineTests {
         #expect(await source.capturedLanguageCodes == ["en_us"])
     }
 
-    @Test func successfulRequestPrunesStalePromptState() async throws {
+    @Test
+    func successfulRequestPrunesStalePromptState() async throws {
         let store = InMemoryPromptStateStore()
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordSnooze(for: "1.4.0", expiry: expiry)
@@ -359,7 +367,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 6: OS Compatibility
 
-    @Test func incompatibleStoreVersionIsSuppressed() async throws {
+    @Test
+    func incompatibleStoreVersionIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
         let metadata = self.makeStoreMetadata(minimumOSVersionString: "19.0")
         let source = MockUpdateSource(result: .success(metadata))
@@ -385,7 +394,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 7: Release Age
 
-    @Test func tooRecentReleaseIsSuppressed() async throws {
+    @Test
+    func tooRecentReleaseIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
         let recentReleaseDate = self.referenceDate.addingTimeInterval(-3600.0)  // 1 h ago
         let metadata = self.makeStoreMetadata(releaseDate: recentReleaseDate)
@@ -412,7 +422,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 8: Version Comparison
 
-    @Test func equivalentVersionsAreUpToDate() async throws {
+    @Test
+    func equivalentVersionsAreUpToDate() async throws {
         let store = InMemoryPromptStateStore()
         let metadata = self.makeStoreMetadata(versionString: Self.installedVersionString)
         let source = MockUpdateSource(result: .success(metadata))
@@ -427,7 +438,8 @@ struct UpdateCheckPipelineTests {
         #expect(outcome == .upToDate)
     }
 
-    @Test func installedAheadOfStoreIsInstalledIsNewer() async throws {
+    @Test
+    func installedAheadOfStoreIsInstalledIsNewer() async throws {
         let store = InMemoryPromptStateStore()
         let metadata = self.makeStoreMetadata(versionString: "1.3.0")  // older than installed 1.4.2
         let source = MockUpdateSource(result: .success(metadata))
@@ -444,7 +456,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gate 9: Policy
 
-    @Test func silentPolicyIsSuppressed() async throws {
+    @Test
+    func silentPolicyIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let allSilentPolicy = UpdatePolicy(
@@ -472,7 +485,8 @@ struct UpdateCheckPipelineTests {
         #expect(outcome == .suppressed(.silentByPolicy(description: expectedDescription, classification: .minor)))
     }
 
-    @Test func requiredPolicyYieldsUpdateAvailableIgnoringSkipAndSnooze() async throws {
+    @Test
+    func requiredPolicyYieldsUpdateAvailableIgnoringSkipAndSnooze() async throws {
         let store = InMemoryPromptStateStore()
         // Snooze and skip are recorded for the store version
         await store.recordSkip(for: Self.storeVersionString)
@@ -505,7 +519,8 @@ struct UpdateCheckPipelineTests {
 
     // MARK: - Gates 10 & 11: Skip and Snooze (Optional Only)
 
-    @Test func skippedOptionalVersionIsSuppressed() async throws {
+    @Test
+    func skippedOptionalVersionIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
         await store.recordSkip(for: Self.storeVersionString)
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
@@ -526,7 +541,8 @@ struct UpdateCheckPipelineTests {
         #expect(outcome == .suppressed(.skipped(description: expectedDescription)))
     }
 
-    @Test func snoozedOptionalVersionIsSuppressed() async throws {
+    @Test
+    func snoozedOptionalVersionIsSuppressed() async throws {
         let store = InMemoryPromptStateStore()
         let expiry = self.referenceDate.addingTimeInterval(3600.0)  // 1 h from now
         await store.recordSnooze(for: Self.storeVersionString, expiry: expiry)
@@ -548,7 +564,8 @@ struct UpdateCheckPipelineTests {
         #expect(outcome == .suppressed(.snoozed(description: expectedDescription, expiry: expiry)))
     }
 
-    @Test func unsuppressedOptionalVersionYieldsUpdateAvailable() async throws {
+    @Test
+    func unsuppressedOptionalVersionYieldsUpdateAvailable() async throws {
         let store = InMemoryPromptStateStore()
         let source = MockUpdateSource(result: .success(self.makeStoreMetadata()))
         let pipeline = self.makePipeline(

@@ -27,7 +27,8 @@ struct LiveEndpointTests {
 
     // MARK: - US Storefront
 
-    @Test func usStorefrontResponseCarriesAllContractFields() async throws {
+    @Test
+    func usStorefrontResponseCarriesAllContractFields() async throws {
         let metadata = try await self.source.fetchMetadata(
             bundleIdentifier: appBundleIdentifier,
             storefrontCountryCode: "US",
@@ -43,7 +44,8 @@ struct LiveEndpointTests {
 
     // MARK: - Non-US Storefront
 
-    @Test func nonUsStorefrontLookupReturnsARecord() async throws {
+    @Test
+    func nonUsStorefrontLookupReturnsARecord() async throws {
         let metadata = try await self.source.fetchMetadata(
             bundleIdentifier: appBundleIdentifier,
             storefrontCountryCode: "GB",

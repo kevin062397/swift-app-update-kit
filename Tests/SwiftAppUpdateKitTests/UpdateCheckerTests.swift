@@ -112,7 +112,8 @@ private struct MockURLOpener: URLOpener {
 
 // MARK: - Tests
 
-@MainActor struct UpdateCheckerTests {
+@MainActor
+struct UpdateCheckerTests {
     private let referenceDate = Date(timeIntervalSinceReferenceDate: 1_000_000.0)
 
     private static let installedVersionString = "1.4.2"
@@ -169,7 +170,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Pending Update and Durability
 
-    @Test func checkSetsPendingUpdateWhenUpdateIsAvailable() async throws {
+    @Test
+    func checkSetsPendingUpdateWhenUpdateIsAvailable() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -183,7 +185,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.availableUpdate == description)
     }
 
-    @Test func lastOutcomeIsRecordedAfterEachCheck() async throws {
+    @Test
+    func lastOutcomeIsRecordedAfterEachCheck() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -194,7 +197,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Serialization
 
-    @Test func concurrentChecksSerializeToOneNetworkRequest() async throws {
+    @Test
+    func concurrentChecksSerializeToOneNetworkRequest() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -211,7 +215,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Supersession
 
-    @Test func newerStoreVersionSupersedesPendingUpdate() async throws {
+    @Test
+    func newerStoreVersionSupersedesPendingUpdate() async throws {
         let source = SequencedMockUpdateSource(sequence: [
             self.makeStoreMetadata(versionString: Self.storeVersionString),
             self.makeStoreMetadata(versionString: Self.newerStoreVersionString),
@@ -226,7 +231,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.availableUpdate?.storeVersionString == Self.newerStoreVersionString)
     }
 
-    @Test func supersessionWritesNoSuppressionForReplacedVersion() async throws {
+    @Test
+    func supersessionWritesNoSuppressionForReplacedVersion() async throws {
         let store = InMemoryPromptStateStore()
         let source = SequencedMockUpdateSource(sequence: [
             self.makeStoreMetadata(versionString: Self.storeVersionString),
@@ -250,7 +256,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Presentation State
 
-    @Test func checkSetsStateToAwaitingPermissionWhenUpdateIsAvailable() async throws {
+    @Test
+    func checkSetsStateToAwaitingPermissionWhenUpdateIsAvailable() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -259,7 +266,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.presentationState == .awaitingPermission)
     }
 
-    @Test func claimTransitionsToPresenting() async throws {
+    @Test
+    func claimTransitionsToPresenting() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -270,7 +278,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.presentationState == .presenting)
     }
 
-    @Test func releaseTransitionsFromPresentingToAwaitingPermission() async throws {
+    @Test
+    func releaseTransitionsFromPresentingToAwaitingPermission() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -282,7 +291,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.isUpdatePromptReady)
     }
 
-    @Test func secondClaimWhilePresentingReturnsNil() async throws {
+    @Test
+    func secondClaimWhilePresentingReturnsNil() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -296,7 +306,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Actions: Snooze
 
-    @Test func snoozeWritesSnoozeExpiryForTheVersion() async throws {
+    @Test
+    func snoozeWritesSnoozeExpiryForTheVersion() async throws {
         let store = InMemoryPromptStateStore()
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, promptStateStore: store)
@@ -318,7 +329,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.presentationState == .resolved)
     }
 
-    @Test func snoozeWritesNoSkip() async throws {
+    @Test
+    func snoozeWritesNoSkip() async throws {
         let store = InMemoryPromptStateStore()
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, promptStateStore: store)
@@ -336,7 +348,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Actions: Skip
 
-    @Test func skipWritesPermanentSkipForTheVersion() async throws {
+    @Test
+    func skipWritesPermanentSkipForTheVersion() async throws {
         let store = InMemoryPromptStateStore()
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, promptStateStore: store)
@@ -354,7 +367,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.presentationState == .resolved)
     }
 
-    @Test func skipWritesNoSnooze() async throws {
+    @Test
+    func skipWritesNoSnooze() async throws {
         let store = InMemoryPromptStateStore()
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, promptStateStore: store)
@@ -376,7 +390,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Available Update
 
-    @Test func snoozeDoesNotClearAvailableUpdate() async throws {
+    @Test
+    func snoozeDoesNotClearAvailableUpdate() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -391,7 +406,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.availableUpdate == description)
     }
 
-    @Test func skipDoesNotClearAvailableUpdate() async throws {
+    @Test
+    func skipDoesNotClearAvailableUpdate() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -406,7 +422,8 @@ private struct MockURLOpener: URLOpener {
         #expect(checker.availableUpdate == description)
     }
 
-    @Test func snoozedVersionSetsAvailableUpdateOnNextCheck() async throws {
+    @Test
+    func snoozedVersionSetsAvailableUpdateOnNextCheck() async throws {
         let store = InMemoryPromptStateStore()
         let expiry = self.referenceDate.addingTimeInterval(3600.0)
         await store.recordSnooze(for: Self.storeVersionString, expiry: expiry)
@@ -419,7 +436,8 @@ private struct MockURLOpener: URLOpener {
         #expect(!checker.isUpdatePromptReady)
     }
 
-    @Test func skippedVersionSetsAvailableUpdateOnNextCheck() async throws {
+    @Test
+    func skippedVersionSetsAvailableUpdateOnNextCheck() async throws {
         let store = InMemoryPromptStateStore()
         await store.recordSkip(for: Self.storeVersionString)
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
@@ -431,7 +449,8 @@ private struct MockURLOpener: URLOpener {
         #expect(!checker.isUpdatePromptReady)
     }
 
-    @Test func upToDateCheckClearsAvailableUpdate() async throws {
+    @Test
+    func upToDateCheckClearsAvailableUpdate() async throws {
         let source = SequencedMockUpdateSource(sequence: [
             self.makeStoreMetadata(versionString: Self.storeVersionString),
             self.makeStoreMetadata(versionString: Self.installedVersionString),
@@ -446,7 +465,8 @@ private struct MockURLOpener: URLOpener {
         #expect(!checker.isUpdatePromptReady)
     }
 
-    @Test func installedIsNewerCheckClearsAvailableUpdate() async throws {
+    @Test
+    func installedIsNewerCheckClearsAvailableUpdate() async throws {
         let source = SequencedMockUpdateSource(sequence: [
             self.makeStoreMetadata(versionString: Self.storeVersionString),
             self.makeStoreMetadata(versionString: "1.3.0"),  // older than installed 1.4.2
@@ -462,7 +482,8 @@ private struct MockURLOpener: URLOpener {
         #expect(!checker.isUpdatePromptReady)
     }
 
-    @Test func silentPolicySetsAvailableUpdateWithoutPrompt() async throws {
+    @Test
+    func silentPolicySetsAvailableUpdateWithoutPrompt() async throws {
         let allSilentPolicy = UpdatePolicy(
             major: .silent,
             minor: .silent,
@@ -496,7 +517,8 @@ private struct MockURLOpener: URLOpener {
         #expect(!checker.isUpdatePromptReady)
     }
 
-    @Test func throttledCheckLeavesAvailableUpdateUnchanged() async throws {
+    @Test
+    func throttledCheckLeavesAvailableUpdateUnchanged() async throws {
         let store = InMemoryPromptStateStore()
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, promptStateStore: store)
@@ -513,7 +535,8 @@ private struct MockURLOpener: URLOpener {
 
     // MARK: - Actions: Update Now
 
-    @Test func updateNowOpensAppStoreURLFirst() async throws {
+    @Test
+    func updateNowOpensAppStoreURLFirst() async throws {
         let urlRecord = URLOpenRecord(successSequence: [true])
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, urlOpener: MockURLOpener(record: urlRecord))
@@ -530,7 +553,8 @@ private struct MockURLOpener: URLOpener {
         #expect(openedURLs.first?.scheme == "itms-apps")
     }
 
-    @Test func updateNowFallsBackToProductPageWhenSchemeFails() async throws {
+    @Test
+    func updateNowFallsBackToProductPageWhenSchemeFails() async throws {
         let urlRecord = URLOpenRecord(successSequence: [false, true])
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source, urlOpener: MockURLOpener(record: urlRecord))
@@ -551,7 +575,8 @@ private struct MockURLOpener: URLOpener {
         )
     }
 
-    @Test func updateNowWritesNoSuppression() async throws {
+    @Test
+    func updateNowWritesNoSuppression() async throws {
         let store = InMemoryPromptStateStore()
         let urlRecord = URLOpenRecord(successSequence: [true])
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))

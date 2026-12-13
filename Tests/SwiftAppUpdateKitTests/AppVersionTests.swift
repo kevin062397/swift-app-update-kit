@@ -54,7 +54,8 @@ struct AppVersionTests {
         #expect(version1.hashValue == version2.hashValue)
     }
 
-    @Test func setDeduplicatesEquivalentVersions() {
+    @Test
+    func setDeduplicatesEquivalentVersions() {
         let versions: Set<AppVersion> = [
             AppVersion("1.2"),
             AppVersion("1.2.0"),
@@ -65,23 +66,28 @@ struct AppVersionTests {
 
     // MARK: - Classification
 
-    @Test func classifiesMajorDifference() {
+    @Test
+    func classifiesMajorDifference() {
         #expect(AppVersion.classify(AppVersion("1.0.0"), AppVersion("2.0.0")) == .major)
     }
 
-    @Test func classifiesMinorDifference() {
+    @Test
+    func classifiesMinorDifference() {
         #expect(AppVersion.classify(AppVersion("1.0.0"), AppVersion("1.1.0")) == .minor)
     }
 
-    @Test func classifiesPatchDifference() {
+    @Test
+    func classifiesPatchDifference() {
         #expect(AppVersion.classify(AppVersion("1.0.0"), AppVersion("1.0.1")) == .patch)
     }
 
-    @Test func classifiesRevisionDifference() {
+    @Test
+    func classifiesRevisionDifference() {
         #expect(AppVersion.classify(AppVersion("1.0.0"), AppVersion("1.0.0.1")) == .revision)
     }
 
-    @Test func classifiesNilForEquivalentVersions() {
+    @Test
+    func classifiesNilForEquivalentVersions() {
         #expect(AppVersion.classify(AppVersion("1.2"), AppVersion("1.2.0")) == nil)
     }
 }
