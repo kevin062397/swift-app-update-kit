@@ -158,7 +158,8 @@ public struct UpdatePromptView: View {
     // MARK: - Internal Helpers (Accessible via @testable Import for Testing)
 
     var titleText: String {
-        self.description.requirement == .required ? self.strings.updateRequiredTitle : self.strings.updateAvailableTitle
+        return self.description.requirement == .required
+            ? self.strings.updateRequiredTitle : self.strings.updateAvailableTitle
     }
 
     var formattedFileSize: String? {

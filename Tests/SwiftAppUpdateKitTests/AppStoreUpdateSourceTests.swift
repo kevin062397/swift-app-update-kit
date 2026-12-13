@@ -38,7 +38,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     private var validResponseData: Data {
-        Data(
+        return Data(
             """
             {
                 "resultCount": 1,
@@ -58,7 +58,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     private var unsupportedLanguageResponseData: Data {
-        Data(
+        return Data(
             """
             {
                 "errorMessage": "Invalid value(s) for key(s): [language]",
