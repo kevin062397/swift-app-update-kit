@@ -88,7 +88,7 @@ struct UpdateCheckPipelineTests {
     )
 
     private func makeStoreMetadata(
-        versionString: String = storeVersionString,
+        versionString: String = Self.storeVersionString,
         minimumOSVersionString: String = "17.0",
         releaseDate: Date = Date(timeIntervalSinceReferenceDate: 0.0)
     ) -> AppStoreMetadata {
@@ -105,9 +105,7 @@ struct UpdateCheckPipelineTests {
         )
     }
 
-    private func makeBundleMetadata(
-        versionString: String = installedVersionString
-    ) -> BundleMetadata {
+    private func makeBundleMetadata(versionString: String = Self.installedVersionString) -> BundleMetadata {
         return BundleMetadata(
             bundleIdentifier: "com.example.app",
             installedVersionString: versionString,
@@ -116,7 +114,7 @@ struct UpdateCheckPipelineTests {
     }
 
     private func makePipeline(
-        policy: UpdatePolicy = allOptionalPolicy,
+        policy: UpdatePolicy = Self.allOptionalPolicy,
         promptStateStore: any PromptStateStore,
         environment: AppBuildEnvironment = .production,
         bundleMetadata: BundleMetadata? = nil,

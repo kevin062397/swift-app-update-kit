@@ -79,7 +79,7 @@ struct MyApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .checkForUpdates(using: checker)
+                .checkForUpdates(using: self.checker)
         }
     }
 }

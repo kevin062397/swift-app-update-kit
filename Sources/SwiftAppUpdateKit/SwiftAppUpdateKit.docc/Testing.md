@@ -24,9 +24,9 @@ struct DebugUpdatePromptButton: View {
 
     var body: some View {
         Button("Preview Update Prompt") {
-            isPresented = true
+            self.isPresented = true
         }
-        .sheet(isPresented: $isPresented) {
+        .sheet(isPresented: self.$isPresented) {
             UpdatePromptView(
                 description: UpdateDescription(
                     installedVersionString: "1.4.2",
@@ -44,9 +44,9 @@ struct DebugUpdatePromptButton: View {
                         fileSizeInBytes: 44_039_168
                     )
                 ),
-                onUpdate: { isPresented = false },
-                onDefer: { isPresented = false },
-                onSkip: { isPresented = false }
+                onUpdate: { self.isPresented = false },
+                onDefer: { self.isPresented = false },
+                onSkip: { self.isPresented = false }
             )
         }
     }

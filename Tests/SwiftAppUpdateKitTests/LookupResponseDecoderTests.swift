@@ -109,8 +109,8 @@ struct LookupResponseDecoderTests {
     @Test func emptyResultSetReportsAbsentFromStorefront() {
         #expect(throws: LookupDecodeError.absentFromStorefront) {
             try LookupResponseDecoder.decode(
-                data(from: emptyResultSetFixture),
-                expectedBundleIdentifier: bundleIdentifier
+                self.data(from: self.emptyResultSetFixture),
+                expectedBundleIdentifier: self.bundleIdentifier
             )
         }
     }
@@ -134,8 +134,8 @@ struct LookupResponseDecoderTests {
     @Test func mismatchedBundleIdentifierReportsIdentityMismatch() {
         #expect(throws: LookupDecodeError.identityMismatch) {
             try LookupResponseDecoder.decode(
-                data(from: mismatchedBundleIdentifierFixture),
-                expectedBundleIdentifier: bundleIdentifier
+                self.data(from: self.mismatchedBundleIdentifierFixture),
+                expectedBundleIdentifier: self.bundleIdentifier
             )
         }
     }
@@ -143,8 +143,8 @@ struct LookupResponseDecoderTests {
     @Test func truncatedPayloadReportsMalformedResponse() {
         #expect(throws: LookupDecodeError.malformedResponse) {
             try LookupResponseDecoder.decode(
-                data(from: truncatedPayloadFixture),
-                expectedBundleIdentifier: bundleIdentifier
+                self.data(from: self.truncatedPayloadFixture),
+                expectedBundleIdentifier: self.bundleIdentifier
             )
         }
     }

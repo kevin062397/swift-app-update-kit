@@ -79,7 +79,7 @@ struct AppStoreUpdateSourceTests {
     // MARK: - URL Construction
 
     @Test func lookupURLAlwaysIncludesBundleIdentifier() async {
-        let session = MockSession([.success((Data(), httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -95,7 +95,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     @Test func lookupURLOmitsCountryWhenStorefrontIsNil() async {
-        let session = MockSession([.success((Data(), httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -111,7 +111,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     @Test func lookupURLIncludesCountryWhenStorefrontIsProvided() async {
-        let session = MockSession([.success((Data(), httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -128,7 +128,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     @Test func lookupURLIncludesLanguageWhenProvided() async {
-        let session = MockSession([.success((Data(), httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -144,7 +144,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     @Test func lookupURLKeepsStorefrontAndLanguageIndependent() async {
-        let session = MockSession([.success((Data(), httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -212,7 +212,7 @@ struct AppStoreUpdateSourceTests {
     }
 
     @Test func requestBypassesURLCache() async {
-        let session = MockSession([.success((Data(), httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }

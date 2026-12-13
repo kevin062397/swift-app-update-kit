@@ -44,7 +44,7 @@ struct MyApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .checkForUpdates(using: checker)
+                .checkForUpdates(using: self.checker)
         }
     }
 }
@@ -62,8 +62,8 @@ struct MyApp: App {
 
     var body: some Scene {
         WindowGroup {
-            ContentView(onboardingComplete: $onboardingComplete)
-                .checkForUpdates(using: checker, isPermitted: onboardingComplete)
+            ContentView(onboardingComplete: self.$onboardingComplete)
+                .checkForUpdates(using: self.checker, isPermitted: self.onboardingComplete)
         }
     }
 }
@@ -85,24 +85,24 @@ struct MyApp: App {
     var body: some Scene {
         WindowGroup {
             ContentView()
-                .onAppear { checker.checkAtLaunch() }
-                .sheet(isPresented: $isSheetPresented) {
-                    if let description = presentedDescription {
+                .onAppear { self.checker.checkAtLaunch() }
+                .sheet(isPresented: self.$isSheetPresented) {
+                    if let description = self.presentedDescription {
                         UpdatePromptView(
                             description: description,
-                            onUpdate: { Task { await checker.updateNow(for: description) } },
-                            onDefer: { Task { await checker.snooze(description) } },
-                            onSkip: { Task { await checker.skip(description) } }
+                            onUpdate: { Task { await self.checker.updateNow(for: description) } },
+                            onDefer: { Task { await self.checker.snooze(description) } },
+                            onSkip: { Task { await self.checker.skip(description) } }
                         )
                     }
                 }
-                .onChange(of: checker.isUpdatePromptReady) { _, isReady in
-                    if isReady, let description = checker.claimUpdatePrompt() {
-                        presentedDescription = description
-                        isSheetPresented = true
+                .onChange(of: self.checker.isUpdatePromptReady) { _, isReady in
+                    if isReady, let description = self.checker.claimUpdatePrompt() {
+                        self.presentedDescription = description
+                        self.isSheetPresented = true
                     } else if !isReady {
-                        isSheetPresented = false
-                        presentedDescription = nil
+                        self.isSheetPresented = false
+                        self.presentedDescription = nil
                     }
                 }
         }

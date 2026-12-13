@@ -126,7 +126,7 @@ private struct MockURLOpener: URLOpener {
         revision: .optional
     )
 
-    private func makeStoreMetadata(versionString: String = storeVersionString) -> AppStoreMetadata {
+    private func makeStoreMetadata(versionString: String = Self.storeVersionString) -> AppStoreMetadata {
         AppStoreMetadata(
             trackID: 123_456,
             versionString: versionString,
