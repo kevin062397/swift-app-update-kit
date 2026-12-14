@@ -23,14 +23,14 @@ public enum AppBuildEnvironment: Equatable, Sendable {
 
     /// Detects the distribution environment of the running app.
     public static func current() async -> AppBuildEnvironment {
-        return await AppStoreBuildEnvironmentDetector().currentEnvironment()
+        return await AppStoreBuildEnvironmentDetector().detectEnvironment()
     }
 }
 
 // MARK: - Protocol
 
 protocol BuildEnvironmentDetector: Sendable {
-    func currentEnvironment() async -> AppBuildEnvironment
+    func detectEnvironment() async -> AppBuildEnvironment
 }
 
 // MARK: - Detection Strategy
@@ -45,7 +45,7 @@ struct BuildEnvironmentDetectionStrategy {
     /// is unavailable.
     let fetchAppTransactionEnvironment: @Sendable () async throws -> AppStore.Environment
 
-    func environment() async -> AppBuildEnvironment {
+    func detectEnvironment() async -> AppBuildEnvironment {
         if self.isDebugBuild {
             Logger.buildEnvironmentDetector.info("[\(Self.self)] \(#function): DEBUG compilation condition enabled")
             return .development
@@ -86,7 +86,7 @@ struct BuildEnvironmentDetectionStrategy {
 /// The production build environment detector that queries StoreKit's app transaction
 /// and inspects the running process for simulator and debugger conditions.
 struct AppStoreBuildEnvironmentDetector: BuildEnvironmentDetector {
-    func currentEnvironment() async -> AppBuildEnvironment {
+    func detectEnvironment() async -> AppBuildEnvironment {
         return await BuildEnvironmentDetectionStrategy(
             isDebugBuild: Self.isDebugBuild,
             isRunningInSimulator: Self.isRunningInSimulator,
@@ -101,7 +101,7 @@ struct AppStoreBuildEnvironmentDetector: BuildEnvironmentDetector {
                 }
             }
         )
-        .environment()
+        .detectEnvironment()
     }
 
     private static var isDebugBuild: Bool {

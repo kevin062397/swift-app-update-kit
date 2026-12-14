@@ -16,7 +16,7 @@ protocol PromptStateStore: Sendable {
     /// Clock-skew clamp: a stored timestamp in the future of `currentDate` is treated as
     /// though no check has been recorded, so a backward clock shift cannot silence checking
     /// for the length of the offset.
-    func lastCheckDate(currentDate: Date) async -> Date?
+    func getLastCheckDate(currentDate: Date) async -> Date?
 
     /// Writes the date of the most recent successful check.
     func recordLastCheckDate(_ date: Date) async
@@ -26,7 +26,7 @@ protocol PromptStateStore: Sendable {
     /// Clock-skew clamp: a stored expiry more than one `snoozeInterval` ahead of `currentDate`
     /// is treated as already expired, so no version can be silenced beyond the interval the
     /// user actually chose.
-    func snoozeExpiry(
+    func getSnoozeExpirationDate(
         for versionString: String,
         currentDate: Date,
         snoozeInterval: TimeInterval
@@ -80,7 +80,7 @@ actor UserDefaultsPromptStateStore: PromptStateStore {
         return UserDefaultsPromptStateStore(defaults: openedDefaults)
     }
 
-    func lastCheckDate(currentDate: Date) async -> Date? {
+    func getLastCheckDate(currentDate: Date) async -> Date? {
         guard let stored = self.defaults.object(forKey: Self.lastCheckDateKey) as? Date else {
             return nil
         }
@@ -100,7 +100,7 @@ actor UserDefaultsPromptStateStore: PromptStateStore {
         self.defaults.set(date, forKey: Self.lastCheckDateKey)
     }
 
-    func snoozeExpiry(
+    func getSnoozeExpirationDate(
         for versionString: String,
         currentDate: Date,
         snoozeInterval: TimeInterval
@@ -174,7 +174,7 @@ actor InMemoryPromptStateStore: PromptStateStore {
     private var snoozedVersions: [String: Date] = [:]
     private var skippedVersions: Set<String> = []
 
-    func lastCheckDate(currentDate: Date) async -> Date? {
+    func getLastCheckDate(currentDate: Date) async -> Date? {
         guard let stored = self.storedLastCheckDate else { return nil }
         guard stored <= currentDate else {
             Logger.promptStateStore.warning(
@@ -192,7 +192,7 @@ actor InMemoryPromptStateStore: PromptStateStore {
         self.storedLastCheckDate = date
     }
 
-    func snoozeExpiry(
+    func getSnoozeExpirationDate(
         for versionString: String,
         currentDate: Date,
         snoozeInterval: TimeInterval

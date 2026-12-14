@@ -20,7 +20,7 @@ public struct AppVersion: Sendable {
             }
     }
 
-    private func component(at index: Int) -> Int {
+    private func getComponent(at index: Int) -> Int {
         return index < self.components.count ? self.components[index] : 0
     }
 
@@ -37,8 +37,8 @@ extension AppVersion: Comparable {
     public static func < (lhs: AppVersion, rhs: AppVersion) -> Bool {
         let count = max(lhs.components.count, rhs.components.count)
         for index in 0..<count {
-            let leftComponent = lhs.component(at: index)
-            let rightComponent = rhs.component(at: index)
+            let leftComponent = lhs.getComponent(at: index)
+            let rightComponent = rhs.getComponent(at: index)
             if leftComponent != rightComponent {
                 return leftComponent < rightComponent
             }
@@ -81,7 +81,7 @@ extension AppVersion {
     public static func classify(_ version1: AppVersion, _ version2: AppVersion) -> VersionClassification? {
         let count = max(version1.components.count, version2.components.count)
         for index in 0..<count {
-            if version1.component(at: index) != version2.component(at: index) {
+            if version1.getComponent(at: index) != version2.getComponent(at: index) {
                 switch index {
                 case 0:
                     return .major

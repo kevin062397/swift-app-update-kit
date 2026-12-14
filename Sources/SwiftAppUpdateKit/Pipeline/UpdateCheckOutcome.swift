@@ -29,7 +29,7 @@ public enum UpdateCheckFailure: Error, Equatable, Sendable {
 }
 
 extension LookupRequestError {
-    func asUpdateCheckFailure() -> UpdateCheckFailure {
+    func convertToUpdateCheckFailure() -> UpdateCheckFailure {
         switch self {
         case .absentFromStorefront:
             return .absentFromStorefront

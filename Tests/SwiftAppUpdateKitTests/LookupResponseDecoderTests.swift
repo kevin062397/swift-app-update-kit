@@ -87,7 +87,7 @@ struct LookupResponseDecoderTests {
         }
         """
 
-    private func data(from jsonString: String) -> Data {
+    private func encodeUTF8(from jsonString: String) -> Data {
         Data(jsonString.utf8)
     }
 
@@ -96,7 +96,7 @@ struct LookupResponseDecoderTests {
     @Test
     func normalResponseDecodesSuccessfully() throws {
         let metadata = try LookupResponseDecoder.decode(
-            self.data(from: self.normalResponseFixture),
+            self.encodeUTF8(from: self.normalResponseFixture),
             expectedBundleIdentifier: self.bundleIdentifier
         )
         #expect(metadata.trackID == 1_234_567_890)
@@ -111,7 +111,7 @@ struct LookupResponseDecoderTests {
     func emptyResultSetReportsAbsentFromStorefront() {
         #expect(throws: LookupDecodeError.absentFromStorefront) {
             try LookupResponseDecoder.decode(
-                self.data(from: self.emptyResultSetFixture),
+                self.encodeUTF8(from: self.emptyResultSetFixture),
                 expectedBundleIdentifier: self.bundleIdentifier
             )
         }
@@ -120,7 +120,7 @@ struct LookupResponseDecoderTests {
     @Test
     func absentReleaseNotesDoesNotFailDecodeAndYieldsNil() throws {
         let metadata = try LookupResponseDecoder.decode(
-            self.data(from: self.absentReleaseNotesFixture),
+            self.encodeUTF8(from: self.absentReleaseNotesFixture),
             expectedBundleIdentifier: self.bundleIdentifier
         )
         #expect(metadata.releaseNotes == nil)
@@ -129,7 +129,7 @@ struct LookupResponseDecoderTests {
     @Test
     func downloadSizeDecodedFromStringOfDigits() throws {
         let metadata = try LookupResponseDecoder.decode(
-            self.data(from: self.normalResponseFixture),
+            self.encodeUTF8(from: self.normalResponseFixture),
             expectedBundleIdentifier: self.bundleIdentifier
         )
         #expect(metadata.fileSizeInBytes == 44_039_168)
@@ -139,7 +139,7 @@ struct LookupResponseDecoderTests {
     func mismatchedBundleIdentifierReportsIdentityMismatch() {
         #expect(throws: LookupDecodeError.identityMismatch) {
             try LookupResponseDecoder.decode(
-                self.data(from: self.mismatchedBundleIdentifierFixture),
+                self.encodeUTF8(from: self.mismatchedBundleIdentifierFixture),
                 expectedBundleIdentifier: self.bundleIdentifier
             )
         }
@@ -149,7 +149,7 @@ struct LookupResponseDecoderTests {
     func truncatedPayloadReportsMalformedResponse() {
         #expect(throws: LookupDecodeError.malformedResponse) {
             try LookupResponseDecoder.decode(
-                self.data(from: self.truncatedPayloadFixture),
+                self.encodeUTF8(from: self.truncatedPayloadFixture),
                 expectedBundleIdentifier: self.bundleIdentifier
             )
         }

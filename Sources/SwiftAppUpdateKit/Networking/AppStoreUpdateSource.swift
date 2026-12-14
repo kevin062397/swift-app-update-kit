@@ -50,7 +50,7 @@ struct AppStoreUpdateSource: UpdateSource {
             )
 
             do {
-                return try await self.fetchMetadata(
+                return try await self.fetchMetadataWithRetry(
                     request: request,
                     expectedBundleIdentifier: bundleIdentifier
                 )
@@ -72,18 +72,18 @@ struct AppStoreUpdateSource: UpdateSource {
             storefrontCountryCode: storefrontCountryCode,
             languageCode: nil
         )
-        return try await self.fetchMetadata(
+        return try await self.fetchMetadataWithRetry(
             request: fallbackRequest,
             expectedBundleIdentifier: bundleIdentifier
         )
     }
 
-    private func fetchMetadata(
+    private func fetchMetadataWithRetry(
         request: URLRequest,
         expectedBundleIdentifier: String
     ) async throws(LookupRequestError) -> AppStoreMetadata {
         do {
-            return try await self.attemptFetch(
+            return try await self.fetchMetadataOnce(
                 request: request,
                 expectedBundleIdentifier: expectedBundleIdentifier
             )
@@ -95,13 +95,13 @@ struct AppStoreUpdateSource: UpdateSource {
         }
 
         try? await Task.sleep(for: self.retryDelay)
-        return try await self.attemptFetch(
+        return try await self.fetchMetadataOnce(
             request: request,
             expectedBundleIdentifier: expectedBundleIdentifier
         )
     }
 
-    private func attemptFetch(
+    private func fetchMetadataOnce(
         request: URLRequest,
         expectedBundleIdentifier: String
     ) async throws(LookupRequestError) -> AppStoreMetadata {
@@ -177,11 +177,11 @@ struct AppStoreUpdateSource: UpdateSource {
 
     private static func logDecodeFailure(_ error: LookupDecodeError, data: Data) {
         Logger.appStoreUpdateSource.error(
-            "[\(Self.self)] \(#function): Lookup response decode failed: error=\(String(describing: error), privacy: .public), bodyPreview=\(Self.responseBodyPreview(from: data), privacy: .private)"
+            "[\(Self.self)] \(#function): Lookup response decode failed: error=\(String(describing: error), privacy: .public), bodyPreview=\(Self.makeResponseBodyPreview(from: data), privacy: .private)"
         )
     }
 
-    static func responseBodyPreview(from data: Data) -> String {
+    static func makeResponseBodyPreview(from data: Data) -> String {
         guard !data.isEmpty else {
             return "<empty response>"
         }

@@ -28,7 +28,7 @@ struct AppStoreUpdateSourceTests {
         }
     }
 
-    private func httpResponse(statusCode: Int) -> HTTPURLResponse {
+    private func makeHTTPResponse(statusCode: Int) -> HTTPURLResponse {
         HTTPURLResponse(
             url: URL(string: "https://itunes.apple.com/lookup")!,
             statusCode: statusCode,
@@ -71,7 +71,7 @@ struct AppStoreUpdateSourceTests {
         )
     }
 
-    private func queryItems(from request: URLRequest) -> [URLQueryItem] {
+    private func extractQueryItems(from request: URLRequest) -> [URLQueryItem] {
         guard let url = request.url else { return [] }
         return URLComponents(url: url, resolvingAgainstBaseURL: false)?.queryItems ?? []
     }
@@ -80,7 +80,7 @@ struct AppStoreUpdateSourceTests {
 
     @Test
     func lookupURLAlwaysIncludesBundleIdentifier() async {
-        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.makeHTTPResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -91,13 +91,13 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let items = requests.first.map { self.queryItems(from: $0) } ?? []
+        let items = requests.first.map { self.extractQueryItems(from: $0) } ?? []
         #expect(items.contains(URLQueryItem(name: "bundleId", value: "com.example.app")))
     }
 
     @Test
     func lookupURLOmitsCountryWhenStorefrontIsNil() async {
-        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.makeHTTPResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -108,13 +108,13 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let items = requests.first.map { self.queryItems(from: $0) } ?? []
+        let items = requests.first.map { self.extractQueryItems(from: $0) } ?? []
         #expect(!items.contains(where: { $0.name == "country" }))
     }
 
     @Test
     func lookupURLIncludesCountryWhenStorefrontIsProvided() async {
-        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.makeHTTPResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -125,14 +125,14 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let items = requests.first.map { self.queryItems(from: $0) } ?? []
+        let items = requests.first.map { self.extractQueryItems(from: $0) } ?? []
         // Country code is normalized to lowercase before URL construction.
         #expect(items.contains(URLQueryItem(name: "country", value: "jp")))
     }
 
     @Test
     func lookupURLIncludesLanguageWhenProvided() async {
-        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.makeHTTPResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -143,13 +143,13 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let items = requests.first.map { self.queryItems(from: $0) } ?? []
+        let items = requests.first.map { self.extractQueryItems(from: $0) } ?? []
         #expect(items.contains(URLQueryItem(name: "lang", value: "zh_cn")))
     }
 
     @Test
     func lookupURLKeepsStorefrontAndLanguageIndependent() async {
-        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.makeHTTPResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -160,7 +160,7 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let items = requests.first.map { self.queryItems(from: $0) } ?? []
+        let items = requests.first.map { self.extractQueryItems(from: $0) } ?? []
         #expect(items.contains(URLQueryItem(name: "country", value: "cn")))
         #expect(items.contains(URLQueryItem(name: "lang", value: "en_us")))
     }
@@ -168,8 +168,8 @@ struct AppStoreUpdateSourceTests {
     @Test
     func unsupportedLanguageResponseTriesNextLanguageCode() async throws {
         let session = MockSession([
-            .success((self.unsupportedLanguageResponseData, self.httpResponse(statusCode: 200))),
-            .success((self.validResponseData, self.httpResponse(statusCode: 200))),
+            .success((self.unsupportedLanguageResponseData, self.makeHTTPResponse(statusCode: 200))),
+            .success((self.validResponseData, self.makeHTTPResponse(statusCode: 200))),
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -181,8 +181,8 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let firstRequestItems = requests.first.map { self.queryItems(from: $0) } ?? []
-        let secondRequestItems = requests.dropFirst().first.map { self.queryItems(from: $0) } ?? []
+        let firstRequestItems = requests.first.map { self.extractQueryItems(from: $0) } ?? []
+        let secondRequestItems = requests.dropFirst().first.map { self.extractQueryItems(from: $0) } ?? []
         #expect(metadata.version == AppVersion("1.5.0"))
         #expect(requests.count == 2)
         #expect(firstRequestItems.contains(URLQueryItem(name: "lang", value: "fr_us")))
@@ -193,9 +193,9 @@ struct AppStoreUpdateSourceTests {
     @Test
     func unsupportedLanguageResponsesFallBackToRequestWithoutLanguage() async throws {
         let session = MockSession([
-            .success((self.unsupportedLanguageResponseData, self.httpResponse(statusCode: 200))),
-            .success((self.unsupportedLanguageResponseData, self.httpResponse(statusCode: 200))),
-            .success((self.validResponseData, self.httpResponse(statusCode: 200))),
+            .success((self.unsupportedLanguageResponseData, self.makeHTTPResponse(statusCode: 200))),
+            .success((self.unsupportedLanguageResponseData, self.makeHTTPResponse(statusCode: 200))),
+            .success((self.validResponseData, self.makeHTTPResponse(statusCode: 200))),
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -207,9 +207,9 @@ struct AppStoreUpdateSourceTests {
         )
 
         let requests = await session.capturedRequests
-        let firstRequestItems = requests.first.map { self.queryItems(from: $0) } ?? []
-        let secondRequestItems = requests.dropFirst().first.map { self.queryItems(from: $0) } ?? []
-        let thirdRequestItems = requests.dropFirst(2).first.map { self.queryItems(from: $0) } ?? []
+        let firstRequestItems = requests.first.map { self.extractQueryItems(from: $0) } ?? []
+        let secondRequestItems = requests.dropFirst().first.map { self.extractQueryItems(from: $0) } ?? []
+        let thirdRequestItems = requests.dropFirst(2).first.map { self.extractQueryItems(from: $0) } ?? []
         #expect(metadata.version == AppVersion("1.5.0"))
         #expect(requests.count == 3)
         #expect(firstRequestItems.contains(URLQueryItem(name: "lang", value: "fr_us")))
@@ -220,7 +220,7 @@ struct AppStoreUpdateSourceTests {
 
     @Test
     func requestBypassesURLCache() async {
-        let session = MockSession([.success((Data(), self.httpResponse(statusCode: 404)))])
+        let session = MockSession([.success((Data(), self.makeHTTPResponse(statusCode: 404)))])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
         }
@@ -240,7 +240,7 @@ struct AppStoreUpdateSourceTests {
     func transportFailureIsRetried() async {
         let session = MockSession([
             .failure(URLError(.notConnectedToInternet)),
-            .success((self.validResponseData, self.httpResponse(statusCode: 200))),
+            .success((self.validResponseData, self.makeHTTPResponse(statusCode: 200))),
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -258,8 +258,8 @@ struct AppStoreUpdateSourceTests {
     @Test
     func serverErrorAbove500IsRetried() async {
         let session = MockSession([
-            .success((Data(), self.httpResponse(statusCode: 503))),
-            .success((self.validResponseData, self.httpResponse(statusCode: 200))),
+            .success((Data(), self.makeHTTPResponse(statusCode: 503))),
+            .success((self.validResponseData, self.makeHTTPResponse(statusCode: 200))),
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -277,7 +277,7 @@ struct AppStoreUpdateSourceTests {
     @Test
     func serverErrorBelow500IsNotRetried() async {
         let session = MockSession([
-            .success((Data(), self.httpResponse(statusCode: 404)))
+            .success((Data(), self.makeHTTPResponse(statusCode: 404)))
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -303,7 +303,7 @@ struct AppStoreUpdateSourceTests {
     func decodingFailureIsNotRetried() async {
         let truncatedPayload = Data("{}".utf8)
         let session = MockSession([
-            .success((truncatedPayload, self.httpResponse(statusCode: 200)))
+            .success((truncatedPayload, self.makeHTTPResponse(statusCode: 200)))
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -329,7 +329,7 @@ struct AppStoreUpdateSourceTests {
     func secondAttemptFailureIsPropagated() async {
         let session = MockSession([
             .failure(URLError(.notConnectedToInternet)),
-            .success((Data(), self.httpResponse(statusCode: 503))),
+            .success((Data(), self.makeHTTPResponse(statusCode: 503))),
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)
@@ -354,7 +354,7 @@ struct AppStoreUpdateSourceTests {
     @Test
     func successfulResponseDecodes() async throws {
         let session = MockSession([
-            .success((self.validResponseData, self.httpResponse(statusCode: 200)))
+            .success((self.validResponseData, self.makeHTTPResponse(statusCode: 200)))
         ])
         let source = AppStoreUpdateSource(retryDelay: .seconds(0)) { request in
             try await session.send(request)

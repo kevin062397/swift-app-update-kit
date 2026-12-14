@@ -14,7 +14,7 @@ import Testing
 
 private struct MockBuildEnvironmentDetector: BuildEnvironmentDetector {
     let environment: AppBuildEnvironment
-    func currentEnvironment() async -> AppBuildEnvironment {
+    func detectEnvironment() async -> AppBuildEnvironment {
         return self.environment
     }
 }
@@ -141,8 +141,8 @@ struct UpdateCheckPipelineTests {
             updateSource: updateSource,
             storefrontResolver: MockStorefrontResolver(),
             appStoreLanguageResolver: MockAppStoreLanguageResolver(),
-            currentDate: { currentDate },
-            currentOSVersion: { AppVersion(currentOSVersionString) },
+            currentDateProvider: { currentDate },
+            currentOSVersionProvider: { AppVersion(currentOSVersionString) },
             bundleMetadataProvider: { resolvedBundleMetadata },
             shouldBypassThrottle: shouldBypassThrottle,
             shouldBypassProductionBuildCheck: shouldBypassProductionBuildCheck
@@ -274,8 +274,8 @@ struct UpdateCheckPipelineTests {
             updateSource: source,
             storefrontResolver: MockStorefrontResolver(),
             appStoreLanguageResolver: MockAppStoreLanguageResolver(),
-            currentDate: { self.referenceDate },
-            currentOSVersion: { AppVersion("17.0") },
+            currentDateProvider: { self.referenceDate },
+            currentOSVersionProvider: { AppVersion("17.0") },
             bundleMetadataProvider: { nil },
             shouldBypassThrottle: false,
             shouldBypassProductionBuildCheck: false
@@ -301,7 +301,7 @@ struct UpdateCheckPipelineTests {
         await #expect(throws: UpdateCheckFailure.networkUnreachable) {
             try await pipeline.run()
         }
-        let checkDate = await store.lastCheckDate(currentDate: self.referenceDate)
+        let checkDate = await store.getLastCheckDate(currentDate: self.referenceDate)
         #expect(checkDate == nil)
     }
 
@@ -317,7 +317,7 @@ struct UpdateCheckPipelineTests {
 
         _ = try await pipeline.run()
 
-        let checkDate = await store.lastCheckDate(currentDate: self.referenceDate)
+        let checkDate = await store.getLastCheckDate(currentDate: self.referenceDate)
         #expect(checkDate == self.referenceDate)
     }
 
@@ -354,7 +354,7 @@ struct UpdateCheckPipelineTests {
 
         let outcome = try await pipeline.run()
 
-        let snoozeResult = await store.snoozeExpiry(
+        let snoozeResult = await store.getSnoozeExpirationDate(
             for: "1.4.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds

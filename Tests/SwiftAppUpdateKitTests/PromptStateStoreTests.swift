@@ -23,7 +23,7 @@ struct PromptStateStoreTests {
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
 
-        let result = await store.snoozeExpiry(
+        let result = await store.getSnoozeExpirationDate(
             for: "1.5.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
@@ -36,7 +36,7 @@ struct PromptStateStoreTests {
     func snoozeExpiryIsNilForVersionWithNoSnoozeRecorded() async {
         let store = InMemoryPromptStateStore()
 
-        let result = await store.snoozeExpiry(
+        let result = await store.getSnoozeExpirationDate(
             for: "1.5.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
@@ -48,13 +48,13 @@ struct PromptStateStoreTests {
     // MARK: - Clock-Skew Clamps
 
     @Test
-    func snoozeExpiryBeyondOneIntervalInFutureIsClamped() async {
+    func snoozeExpirationBeyondOneIntervalIsIgnored() async {
         let store = InMemoryPromptStateStore()
         // Expiry is two days in the future — more than one snooze interval ahead.
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds * 2.0)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
 
-        let result = await store.snoozeExpiry(
+        let result = await store.getSnoozeExpirationDate(
             for: "1.5.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
@@ -64,13 +64,13 @@ struct PromptStateStoreTests {
     }
 
     @Test
-    func snoozeExpiryWithinOneIntervalInFutureIsNotClamped() async {
+    func snoozeExpirationWithinOneIntervalIsReturned() async {
         let store = InMemoryPromptStateStore()
         // Expiry is twelve hours in the future — within the one-day snooze interval.
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds / 2.0)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
 
-        let result = await store.snoozeExpiry(
+        let result = await store.getSnoozeExpirationDate(
             for: "1.5.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
@@ -86,7 +86,7 @@ struct PromptStateStoreTests {
         let futureDate = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordLastCheckDate(futureDate)
 
-        let result = await store.lastCheckDate(currentDate: self.referenceDate)
+        let result = await store.getLastCheckDate(currentDate: self.referenceDate)
 
         #expect(result == nil)
     }
@@ -97,7 +97,7 @@ struct PromptStateStoreTests {
         let pastDate = self.referenceDate.addingTimeInterval(-self.oneDayInSeconds)
         await store.recordLastCheckDate(pastDate)
 
-        let result = await store.lastCheckDate(currentDate: self.referenceDate)
+        let result = await store.getLastCheckDate(currentDate: self.referenceDate)
 
         #expect(result == pastDate)
     }
@@ -109,18 +109,18 @@ struct PromptStateStoreTests {
         let store = InMemoryPromptStateStore()
         await store.recordSkip(for: "1.5.0")
 
-        let result = await store.isVersionSkipped("1.5.0")
+        let isSkipped = await store.isVersionSkipped("1.5.0")
 
-        #expect(result == true)
+        #expect(isSkipped == true)
     }
 
     @Test
     func unskippedVersionIsNotRecognizedAsSkipped() async {
         let store = InMemoryPromptStateStore()
 
-        let result = await store.isVersionSkipped("1.5.0")
+        let isSkipped = await store.isVersionSkipped("1.5.0")
 
-        #expect(result == false)
+        #expect(isSkipped == false)
     }
 
     @Test
@@ -128,9 +128,9 @@ struct PromptStateStoreTests {
         let store = InMemoryPromptStateStore()
         await store.recordSkip(for: "1.5.0")
 
-        let result = await store.isVersionSkipped("1.6.0")
+        let isNewerVersionSkipped = await store.isVersionSkipped("1.6.0")
 
-        #expect(result == false)
+        #expect(isNewerVersionSkipped == false)
     }
 
     // MARK: - Pruning
@@ -144,14 +144,14 @@ struct PromptStateStoreTests {
 
         await store.pruneEntries(olderThan: AppVersion("1.5.0"))
 
-        let snoozeResult = await store.snoozeExpiry(
+        let snoozeResult = await store.getSnoozeExpirationDate(
             for: "1.4.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
         )
-        let skipResult = await store.isVersionSkipped("1.4.0")
+        let isOlderVersionSkipped = await store.isVersionSkipped("1.4.0")
         #expect(snoozeResult == nil)
-        #expect(skipResult == false)
+        #expect(isOlderVersionSkipped == false)
     }
 
     @Test
@@ -165,22 +165,22 @@ struct PromptStateStoreTests {
 
         await store.pruneEntries(olderThan: AppVersion("1.5.0"))
 
-        let snooze150 = await store.snoozeExpiry(
+        let snooze150 = await store.getSnoozeExpirationDate(
             for: "1.5.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
         )
-        let skip150 = await store.isVersionSkipped("1.5.0")
-        let snooze160 = await store.snoozeExpiry(
+        let isCurrentVersionSkipped = await store.isVersionSkipped("1.5.0")
+        let snooze160 = await store.getSnoozeExpirationDate(
             for: "1.6.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds
         )
-        let skip160 = await store.isVersionSkipped("1.6.0")
+        let isNewerVersionSkipped = await store.isVersionSkipped("1.6.0")
         #expect(snooze150 == expiry)
-        #expect(skip150 == true)
+        #expect(isCurrentVersionSkipped == true)
         #expect(snooze160 == expiry)
-        #expect(skip160 == true)
+        #expect(isNewerVersionSkipped == true)
     }
 
     // MARK: - In-Memory Fallback
@@ -193,7 +193,7 @@ struct PromptStateStoreTests {
         let expiry = self.referenceDate.addingTimeInterval(self.oneDayInSeconds)
         await store.recordSnooze(for: "1.5.0", expiry: expiry)
 
-        let result = await store.snoozeExpiry(
+        let result = await store.getSnoozeExpirationDate(
             for: "1.5.0",
             currentDate: self.referenceDate,
             snoozeInterval: self.oneDayInSeconds

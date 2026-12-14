@@ -15,7 +15,7 @@ struct BundleMetadata {
     let installedVersionString: String
     let installedVersion: AppVersion
 
-    static func fromBundle(_ bundle: Bundle = .main) -> BundleMetadata? {
+    static func readFromBundle(_ bundle: Bundle = .main) -> BundleMetadata? {
         guard
             let identifier = bundle.bundleIdentifier,
             let versionString = bundle.infoDictionary?["CFBundleShortVersionString"] as? String
@@ -97,21 +97,21 @@ struct UpdateCheckPipeline {
     let updateSource: any UpdateSource
     let storefrontResolver: any StorefrontResolver
     let appStoreLanguageResolver: any AppStoreLanguageResolver
-    let currentDate: @Sendable () -> Date
-    let currentOSVersion: @Sendable () -> AppVersion
+    let currentDateProvider: @Sendable () -> Date
+    let currentOSVersionProvider: @Sendable () -> AppVersion
     let bundleMetadataProvider: @Sendable () -> BundleMetadata?
     let shouldBypassThrottle: Bool
     let shouldBypassProductionBuildCheck: Bool
 
     func run() async throws(UpdateCheckFailure) -> UpdateCheckOutcome {
-        let now = self.currentDate()
+        let now = self.currentDateProvider()
 
         // Gate 1: Outside throttle window (or throttle bypassed).
         // Environment detection moves after this gate because its StoreKit lookup can take up to 3 s
         // on first access; throttled launches — the common case — skip the gate entirely.
         Logger.updateCheckPipeline.info("[\(Self.self)] \(#function): Gate 1: Checking throttle window")
         if !self.shouldBypassThrottle {
-            if let lastCheck = await self.promptStateStore.lastCheckDate(currentDate: now) {
+            if let lastCheck = await self.promptStateStore.getLastCheckDate(currentDate: now) {
                 let nextEligibleDate = lastCheck.addingTimeInterval(self.configuration.throttleInterval)
                 if now < nextEligibleDate {
                     Logger.updateCheckPipeline.info(
@@ -127,7 +127,7 @@ struct UpdateCheckPipeline {
         // Placed after the throttle gate so that the StoreKit lookup is skipped on throttled launches.
         Logger.updateCheckPipeline.info("[\(Self.self)] \(#function): Gate 2: Checking build environment")
         if !self.shouldBypassProductionBuildCheck,
-            await self.buildEnvironmentDetector.currentEnvironment() != .production
+            await self.buildEnvironmentDetector.detectEnvironment() != .production
         {
             Logger.updateCheckPipeline.info("[\(Self.self)] \(#function): Gate 2 suppressed: Non-production build")
             return .suppressed(.nonProductionBuild)
@@ -150,20 +150,20 @@ struct UpdateCheckPipeline {
         Logger.updateCheckPipeline.info(
             "[\(Self.self)] \(#function): Gate 4: Fetching store metadata for \(bundleMetadata.bundleIdentifier, privacy: .public)"
         )
-        let storefrontCode = await self.storefrontResolver.resolveStorefrontCountryCode()
+        let storefrontCountryCode = await self.storefrontResolver.resolveStorefrontCountryCode()
         let languageCodes = self.appStoreLanguageResolver.resolveLanguageCodes()
         let storeMetadata: AppStoreMetadata
         do throws(LookupRequestError) {
             storeMetadata = try await self.updateSource.fetchMetadata(
                 bundleIdentifier: bundleMetadata.bundleIdentifier,
-                storefrontCountryCode: storefrontCode,
+                storefrontCountryCode: storefrontCountryCode,
                 languageCodes: languageCodes
             )
         } catch {
             Logger.updateCheckPipeline.error(
                 "[\(Self.self)] \(#function): Gate 4 failed: \(String(describing: error), privacy: .public)"
             )
-            throw error.asUpdateCheckFailure()
+            throw error.convertToUpdateCheckFailure()
         }
         Logger.updateCheckPipeline.info(
             "[\(Self.self)] \(#function): Gate 4 passed: Store version \(storeMetadata.versionString, privacy: .public)"
@@ -181,20 +181,20 @@ struct UpdateCheckPipeline {
 
         // Gate 6: Minimum OS version at most the running OS.
         Logger.updateCheckPipeline.info("[\(Self.self)] \(#function): Gate 6: Checking OS compatibility")
-        let runningOS = self.currentOSVersion()
-        if storeMetadata.minimumOperatingSystemVersion > runningOS {
+        let currentOSVersion = self.currentOSVersionProvider()
+        if storeMetadata.minimumOperatingSystemVersion > currentOSVersion {
             Logger.updateCheckPipeline.info(
-                "[\(Self.self)] \(#function): Gate 6 suppressed: Store version requires iOS \(String(describing: storeMetadata.minimumOperatingSystemVersion), privacy: .public) — device runs \(String(describing: runningOS), privacy: .public)"
+                "[\(Self.self)] \(#function): Gate 6 suppressed: Store version requires iOS \(String(describing: storeMetadata.minimumOperatingSystemVersion), privacy: .public) — device runs \(String(describing: currentOSVersion), privacy: .public)"
             )
             return .suppressed(
                 .incompatibleWithDeviceOS(
                     requiredVersion: storeMetadata.minimumOperatingSystemVersion,
-                    currentVersion: runningOS
+                    currentVersion: currentOSVersion
                 )
             )
         }
         Logger.updateCheckPipeline.info(
-            "[\(Self.self)] \(#function): Gate 6 passed: OS compatible — device iOS \(String(describing: runningOS), privacy: .public), store requires iOS \(String(describing: storeMetadata.minimumOperatingSystemVersion), privacy: .public)"
+            "[\(Self.self)] \(#function): Gate 6 passed: OS compatible — device iOS \(String(describing: currentOSVersion), privacy: .public), store requires iOS \(String(describing: storeMetadata.minimumOperatingSystemVersion), privacy: .public)"
         )
 
         // Gate 7: Release at least the minimum release age old.
@@ -238,7 +238,7 @@ struct UpdateCheckPipeline {
             "[\(Self.self)] \(#function): Gate 8 passed: Store \(storeMetadata.versionString, privacy: .public) is newer"
         )
         let classification = AppVersion.classify(bundleMetadata.installedVersion, storeMetadata.version)!
-        let requirement = self.configuration.policy.requirement(for: classification)
+        let requirement = self.configuration.policy.resolveRequirement(for: classification)
         let description = UpdateDescription(
             installedVersionString: bundleMetadata.installedVersionString,
             storeVersionString: storeMetadata.versionString,
@@ -279,7 +279,7 @@ struct UpdateCheckPipeline {
             Logger.updateCheckPipeline.info(
                 "[\(Self.self)] \(#function): Gate 11: Checking snooze state for \(storeMetadata.versionString, privacy: .public)"
             )
-            if let expiry = await self.promptStateStore.snoozeExpiry(
+            if let expiry = await self.promptStateStore.getSnoozeExpirationDate(
                 for: storeMetadata.versionString,
                 currentDate: now,
                 snoozeInterval: self.configuration.snoozeInterval

@@ -14,7 +14,7 @@ import Testing
 // MARK: - Mocks
 
 private struct ModifierMockBuildEnvironmentDetector: BuildEnvironmentDetector {
-    func currentEnvironment() async -> AppBuildEnvironment {
+    func detectEnvironment() async -> AppBuildEnvironment {
         return .production
     }
 }
@@ -94,8 +94,8 @@ struct UpdateCheckerModifierTests {
             storefrontResolver: ModifierMockStorefrontResolver(),
             appStoreLanguageResolver: ModifierMockAppStoreLanguageResolver(),
             urlOpener: ModifierMockURLOpener(),
-            currentDate: { Date() },
-            currentOSVersion: { AppVersion("17.0") },
+            currentDateProvider: { Date() },
+            currentOSVersionProvider: { AppVersion("17.0") },
             bundleMetadataProvider: {
                 BundleMetadata(
                     bundleIdentifier: "com.example.app",

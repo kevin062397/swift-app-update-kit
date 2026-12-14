@@ -111,18 +111,18 @@ struct UpdateCheckerModifier: ViewModifier {
                     self.presentedDescription = nil
                 }
             }
-            .onChange(of: self.checker.isUpdatePromptReady) { _, newIsPending in
-                if !newIsPending {
+            .onChange(of: self.checker.isUpdatePromptReady) { _, newValue in
+                if !newValue {
                     // Resolved by a user action (snooze or skip), or the store confirmed no update.
                     self.isSheetPresented = false
                     self.presentedDescription = nil
                 }
             }
-            .onChange(of: self.checker.availableUpdate) { _, newUpdate in
+            .onChange(of: self.checker.availableUpdate) { _, newValue in
                 // Supersession: a newer update arrived while the sheet is showing the old one.
                 // isUpdatePromptReady stays true (no signal), so availableUpdate is the supersession signal.
                 if self.isSheetPresented,
-                    newUpdate?.storeVersionString != self.presentedDescription?.storeVersionString
+                    newValue?.storeVersionString != self.presentedDescription?.storeVersionString
                 {
                     self.checker.releaseUpdatePrompt()
                     self.isSheetPresented = false

@@ -58,15 +58,15 @@ public final class UpdateChecker {
     @ObservationIgnored private let storefrontResolver: any StorefrontResolver
     @ObservationIgnored private let appStoreLanguageResolver: any AppStoreLanguageResolver
     @ObservationIgnored private let urlOpener: any URLOpener
-    @ObservationIgnored private let currentDate: @Sendable () -> Date
-    @ObservationIgnored private let currentOSVersion: @Sendable () -> AppVersion
+    @ObservationIgnored private let currentDateProvider: @Sendable () -> Date
+    @ObservationIgnored private let currentOSVersionProvider: @Sendable () -> AppVersion
     @ObservationIgnored private let bundleMetadataProvider: @Sendable () -> BundleMetadata?
 
     // MARK: - Initializers
 
     /// Creates a checker with production collaborators and the given configuration.
     public convenience init(configuration: UpdateCheckConfiguration) {
-        let osVersion: @Sendable () -> AppVersion = {
+        let osVersionProvider: @Sendable () -> AppVersion = {
             let version = ProcessInfo.processInfo.operatingSystemVersion
             return AppVersion(
                 "\(version.majorVersion).\(version.minorVersion).\(version.patchVersion)"
@@ -80,9 +80,9 @@ public final class UpdateChecker {
             storefrontResolver: AppStoreStorefrontResolver(),
             appStoreLanguageResolver: PreferredAppStoreLanguageResolver(),
             urlOpener: SystemURLOpener(),
-            currentDate: { Date() },
-            currentOSVersion: osVersion,
-            bundleMetadataProvider: { BundleMetadata.fromBundle() }
+            currentDateProvider: { Date() },
+            currentOSVersionProvider: osVersionProvider,
+            bundleMetadataProvider: { BundleMetadata.readFromBundle() }
         )
     }
 
@@ -94,8 +94,8 @@ public final class UpdateChecker {
         storefrontResolver: any StorefrontResolver,
         appStoreLanguageResolver: any AppStoreLanguageResolver,
         urlOpener: any URLOpener,
-        currentDate: @escaping @Sendable () -> Date,
-        currentOSVersion: @escaping @Sendable () -> AppVersion,
+        currentDateProvider: @escaping @Sendable () -> Date,
+        currentOSVersionProvider: @escaping @Sendable () -> AppVersion,
         bundleMetadataProvider: @escaping @Sendable () -> BundleMetadata?
     ) {
         self.configuration = configuration
@@ -105,8 +105,8 @@ public final class UpdateChecker {
         self.storefrontResolver = storefrontResolver
         self.appStoreLanguageResolver = appStoreLanguageResolver
         self.urlOpener = urlOpener
-        self.currentDate = currentDate
-        self.currentOSVersion = currentOSVersion
+        self.currentDateProvider = currentDateProvider
+        self.currentOSVersionProvider = currentOSVersionProvider
         self.bundleMetadataProvider = bundleMetadataProvider
     }
 
@@ -141,9 +141,9 @@ public final class UpdateChecker {
     public func check(
         shouldBypassThrottle: Bool = false
     ) async throws(UpdateCheckFailure) -> UpdateCheckOutcome {
-        if let existing = self.inFlightTask {
+        if let existingCheckTask = self.inFlightTask {
             Logger.updateChecker.debug("[\(Self.self)] \(#function): Joining in-flight update check")
-            let outcome = try await Self.extractOutcome(from: existing)
+            let outcome = try await Self.extractOutcome(from: existingCheckTask)
             Logger.updateChecker.debug(
                 "[\(Self.self)] \(#function): Update check outcome: \(String(describing: outcome), privacy: .public)"
             )
@@ -157,8 +157,8 @@ public final class UpdateChecker {
             updateSource: self.updateSource,
             storefrontResolver: self.storefrontResolver,
             appStoreLanguageResolver: self.appStoreLanguageResolver,
-            currentDate: self.currentDate,
-            currentOSVersion: self.currentOSVersion,
+            currentDateProvider: self.currentDateProvider,
+            currentOSVersionProvider: self.currentOSVersionProvider,
             bundleMetadataProvider: self.bundleMetadataProvider,
             shouldBypassThrottle: shouldBypassThrottle,
             shouldBypassProductionBuildCheck: self.configuration.shouldBypassProductionBuildCheck
@@ -239,7 +239,7 @@ public final class UpdateChecker {
 
     /// Snoozes the given update for the configured snooze interval, then clears the pending update.
     public func snooze(_ description: UpdateDescription) async {
-        let expiry = self.currentDate().addingTimeInterval(self.configuration.snoozeInterval)
+        let expiry = self.currentDateProvider().addingTimeInterval(self.configuration.snoozeInterval)
         Logger.updateChecker.info(
             "[\(Self.self)] \(#function): Version \(description.storeVersionString, privacy: .public) snoozed until \(String(describing: expiry), privacy: .public)"
         )

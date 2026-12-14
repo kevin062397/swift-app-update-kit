@@ -16,12 +16,12 @@ import Testing
 
 @testable import SwiftAppUpdateKit
 
-private let liveTestsEnabled = ProcessInfo.processInfo.environment["SWIFT_APP_UPDATE_KIT_LIVE_TESTS"] == "1"
+private let areLiveTestsEnabled = ProcessInfo.processInfo.environment["SWIFT_APP_UPDATE_KIT_LIVE_TESTS"] == "1"
 
 // The WWDC app, published and maintained by Apple. Chosen for long-term stability.
 private let appBundleIdentifier = "developer.apple.wwdc-Release"
 
-@Suite(.enabled(if: liveTestsEnabled))
+@Suite(.enabled(if: areLiveTestsEnabled))
 struct LiveEndpointTests {
     private let source = AppStoreUpdateSource()
 

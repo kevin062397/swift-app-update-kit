@@ -58,12 +58,12 @@ Pass `isPermitted` to delay presentation until a condition you supply becomes tr
 @main
 struct MyApp: App {
     @State private var checker = UpdateChecker(configuration: configuration)
-    @State private var onboardingComplete = false
+    @State private var isOnboardingComplete = false
 
     var body: some Scene {
         WindowGroup {
-            ContentView(onboardingComplete: self.$onboardingComplete)
-                .checkForUpdates(using: self.checker, isPermitted: self.onboardingComplete)
+            ContentView(onboardingComplete: self.$isOnboardingComplete)
+                .checkForUpdates(using: self.checker, isPermitted: self.isOnboardingComplete)
         }
     }
 }

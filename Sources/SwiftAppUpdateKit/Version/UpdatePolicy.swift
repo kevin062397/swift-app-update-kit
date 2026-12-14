@@ -48,7 +48,7 @@ public struct UpdatePolicy: Sendable {
     }
 
     /// Returns the requirement assigned to the given classification.
-    public func requirement(for classification: VersionClassification) -> UpdateRequirement {
+    public func resolveRequirement(for classification: VersionClassification) -> UpdateRequirement {
         switch classification {
         case .major:
             return self.major

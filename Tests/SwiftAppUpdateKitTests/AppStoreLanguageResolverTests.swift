@@ -104,7 +104,7 @@ struct AppStoreLanguageResolverTests {
     @Test
     func resolverDeduplicatesLanguageCodesWhilePreservingOrder() {
         let strategy = AppStoreLanguageResolutionStrategy(
-            preferredLanguageIdentifiers: { ["123", "fr-US", "fr-CA", "fr"] }
+            preferredLanguageIdentifiersProvider: { ["123", "fr-US", "fr-CA", "fr"] }
         )
 
         #expect(strategy.resolveLanguageCodes() == ["fr_us", "fr", "fr_ca"])
@@ -113,7 +113,7 @@ struct AppStoreLanguageResolverTests {
     @Test
     func resolverReturnsEmptyArrayWhenNoPreferredLanguageIdentifierCanBeParsed() {
         let strategy = AppStoreLanguageResolutionStrategy(
-            preferredLanguageIdentifiers: { ["123", "-"] }
+            preferredLanguageIdentifiersProvider: { ["123", "-"] }
         )
 
         #expect(strategy.resolveLanguageCodes().isEmpty)

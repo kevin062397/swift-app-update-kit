@@ -14,7 +14,7 @@ import Testing
 
 private struct CheckerMockBuildEnvironmentDetector: BuildEnvironmentDetector {
     let environment: AppBuildEnvironment
-    func currentEnvironment() async -> AppBuildEnvironment {
+    func detectEnvironment() async -> AppBuildEnvironment {
         return self.environment
     }
 }
@@ -156,8 +156,8 @@ struct UpdateCheckerTests {
             storefrontResolver: CheckerMockStorefrontResolver(),
             appStoreLanguageResolver: CheckerMockAppStoreLanguageResolver(),
             urlOpener: urlOpener,
-            currentDate: { self.referenceDate },
-            currentOSVersion: { AppVersion("17.0") },
+            currentDateProvider: { self.referenceDate },
+            currentOSVersionProvider: { AppVersion("17.0") },
             bundleMetadataProvider: {
                 BundleMetadata(
                     bundleIdentifier: "com.example.app",
@@ -198,7 +198,7 @@ struct UpdateCheckerTests {
     // MARK: - Serialization
 
     @Test
-    func concurrentChecksSerializeToOneNetworkRequest() async throws {
+    func concurrentChecksShareOneNetworkRequest() async throws {
         let source = CheckerMockUpdateSource(result: .success(self.makeStoreMetadata()))
         let checker = self.makeChecker(updateSource: source)
 
@@ -245,7 +245,7 @@ struct UpdateCheckerTests {
 
         // The superseded version must have no suppression written against it.
         let isSkipped = await store.isVersionSkipped(Self.storeVersionString)
-        let snoozeExpiry = await store.snoozeExpiry(
+        let snoozeExpiry = await store.getSnoozeExpirationDate(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
             snoozeInterval: 86400.0
@@ -319,7 +319,7 @@ struct UpdateCheckerTests {
         }
         await checker.snooze(description)
 
-        let expiry = await store.snoozeExpiry(
+        let expiry = await store.getSnoozeExpirationDate(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
             snoozeInterval: 86400.0
@@ -380,7 +380,7 @@ struct UpdateCheckerTests {
         }
         await checker.skip(description)
 
-        let snoozeExpiry = await store.snoozeExpiry(
+        let snoozeExpiry = await store.getSnoozeExpirationDate(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
             snoozeInterval: 86400.0
@@ -500,8 +500,8 @@ struct UpdateCheckerTests {
             storefrontResolver: CheckerMockStorefrontResolver(),
             appStoreLanguageResolver: CheckerMockAppStoreLanguageResolver(),
             urlOpener: MockURLOpener(record: URLOpenRecord()),
-            currentDate: { self.referenceDate },
-            currentOSVersion: { AppVersion("17.0") },
+            currentDateProvider: { self.referenceDate },
+            currentOSVersionProvider: { AppVersion("17.0") },
             bundleMetadataProvider: {
                 BundleMetadata(
                     bundleIdentifier: "com.example.app",
@@ -594,7 +594,7 @@ struct UpdateCheckerTests {
         await checker.updateNow(for: description)
 
         let isSkipped = await store.isVersionSkipped(Self.storeVersionString)
-        let snoozeExpiry = await store.snoozeExpiry(
+        let snoozeExpiry = await store.getSnoozeExpirationDate(
             for: Self.storeVersionString,
             currentDate: self.referenceDate,
             snoozeInterval: 86400.0

@@ -24,7 +24,7 @@ struct BuildEnvironmentDetectorTests {
         isRunningInSimulator: Bool = false,
         isDebuggerAttached: Bool = false,
         environment: AppStore.Environment = .production,
-        environmentLookupFails: Bool = false,
+        shouldFailEnvironmentLookup: Bool = false,
         lookupCounter: EnvironmentLookupCounter? = nil
     ) -> BuildEnvironmentDetectionStrategy {
         BuildEnvironmentDetectionStrategy(
@@ -33,7 +33,7 @@ struct BuildEnvironmentDetectorTests {
             isDebuggerAttached: isDebuggerAttached,
             fetchAppTransactionEnvironment: {
                 await lookupCounter?.increment()
-                if environmentLookupFails {
+                if shouldFailEnvironmentLookup {
                     throw URLError(.badServerResponse)
                 }
                 return environment
@@ -46,7 +46,7 @@ struct BuildEnvironmentDetectorTests {
         let lookupCounter = EnvironmentLookupCounter()
         let strategy = self.makeStrategy(isDebugBuild: true, lookupCounter: lookupCounter)
 
-        #expect(await strategy.environment() == .development)
+        #expect(await strategy.detectEnvironment() == .development)
         #expect(await lookupCounter.count == 0)
     }
 
@@ -55,7 +55,7 @@ struct BuildEnvironmentDetectorTests {
         let lookupCounter = EnvironmentLookupCounter()
         let strategy = self.makeStrategy(isRunningInSimulator: true, lookupCounter: lookupCounter)
 
-        #expect(await strategy.environment() == .development)
+        #expect(await strategy.detectEnvironment() == .development)
         #expect(await lookupCounter.count == 0)
     }
 
@@ -64,31 +64,31 @@ struct BuildEnvironmentDetectorTests {
         let lookupCounter = EnvironmentLookupCounter()
         let strategy = self.makeStrategy(isDebuggerAttached: true, lookupCounter: lookupCounter)
 
-        #expect(await strategy.environment() == .development)
+        #expect(await strategy.detectEnvironment() == .development)
         #expect(await lookupCounter.count == 0)
     }
 
     @Test
-    func flightBuildIsTest() async {
+    func testFlightBuildIsTest() async {
         let strategy = self.makeStrategy(environment: .sandbox)
-        #expect(await strategy.environment() == .test)
+        #expect(await strategy.detectEnvironment() == .test)
     }
 
     @Test
     func xcodeBuildIsDevelopment() async {
         let strategy = self.makeStrategy(environment: .xcode)
-        #expect(await strategy.environment() == .development)
+        #expect(await strategy.detectEnvironment() == .development)
     }
 
     @Test
     func productionBuildIsProduction() async {
         let strategy = self.makeStrategy(environment: .production)
-        #expect(await strategy.environment() == .production)
+        #expect(await strategy.detectEnvironment() == .production)
     }
 
     @Test
     func failedEnvironmentLookupFallsBackToProduction() async {
-        let strategy = self.makeStrategy(environmentLookupFails: true)
-        #expect(await strategy.environment() == .production)
+        let strategy = self.makeStrategy(shouldFailEnvironmentLookup: true)
+        #expect(await strategy.detectEnvironment() == .production)
     }
 }

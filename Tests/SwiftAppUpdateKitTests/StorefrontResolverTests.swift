@@ -14,32 +14,32 @@ struct StorefrontResolverTests {
 
     @Test
     func storefrontCodeUSAMapsToUS() {
-        #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "USA") == "US")
+        #expect(StorefrontCountryCodeTable.getTwoLetterCountryCode(forThreeLetterStorefrontCode: "USA") == "US")
     }
 
     @Test
     func storefrontCodeGBRMapsToGB() {
-        #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "GBR") == "GB")
+        #expect(StorefrontCountryCodeTable.getTwoLetterCountryCode(forThreeLetterStorefrontCode: "GBR") == "GB")
     }
 
     @Test
     func storefrontCodeJPNMapsToJP() {
-        #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "JPN") == "JP")
+        #expect(StorefrontCountryCodeTable.getTwoLetterCountryCode(forThreeLetterStorefrontCode: "JPN") == "JP")
     }
 
     @Test
     func storefrontCodeDEUMapsToDE() {
-        #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "DEU") == "DE")
+        #expect(StorefrontCountryCodeTable.getTwoLetterCountryCode(forThreeLetterStorefrontCode: "DEU") == "DE")
     }
 
     @Test
     func storefrontCodeTWNMapsToTW() {
-        #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "TWN") == "TW")
+        #expect(StorefrontCountryCodeTable.getTwoLetterCountryCode(forThreeLetterStorefrontCode: "TWN") == "TW")
     }
 
     @Test
     func unknownThreeLetterCodeReturnsNilFromTable() {
-        #expect(StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: "XYZ") == nil)
+        #expect(StorefrontCountryCodeTable.getTwoLetterCountryCode(forThreeLetterStorefrontCode: "XYZ") == nil)
     }
 
     // MARK: - Fallback Chain

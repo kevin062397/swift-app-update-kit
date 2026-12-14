@@ -16,9 +16,9 @@ protocol AppStoreLanguageResolver: Sendable {
 struct PreferredAppStoreLanguageResolver: AppStoreLanguageResolver {
     private let strategy: AppStoreLanguageResolutionStrategy
 
-    init(preferredLanguageIdentifiers: @escaping @Sendable () -> [String] = { Locale.preferredLanguages }) {
+    init(preferredLanguageIdentifiersProvider: @escaping @Sendable () -> [String] = { Locale.preferredLanguages }) {
         self.strategy = AppStoreLanguageResolutionStrategy(
-            preferredLanguageIdentifiers: preferredLanguageIdentifiers
+            preferredLanguageIdentifiersProvider: preferredLanguageIdentifiersProvider
         )
     }
 
@@ -28,13 +28,13 @@ struct PreferredAppStoreLanguageResolver: AppStoreLanguageResolver {
 }
 
 struct AppStoreLanguageResolutionStrategy {
-    let preferredLanguageIdentifiers: @Sendable () -> [String]
+    let preferredLanguageIdentifiersProvider: @Sendable () -> [String]
 
     func resolveLanguageCodes() -> [String] {
         var resolvedLanguageCodes: [String] = []
         var seenLanguageCodes = Set<String>()
 
-        for preferredLanguageIdentifier in self.preferredLanguageIdentifiers() {
+        for preferredLanguageIdentifier in self.preferredLanguageIdentifiersProvider() {
             let languageCodes = Self.makeLanguageCodes(from: preferredLanguageIdentifier)
             if languageCodes.isEmpty {
                 Logger.appStoreLanguageResolver.warning(

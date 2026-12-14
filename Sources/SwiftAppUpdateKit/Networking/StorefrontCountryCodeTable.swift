@@ -13,7 +13,7 @@
 /// code falls through to the device-region proxy, producing region-specific
 /// defects that are invisible during testing and hard to reproduce.
 enum StorefrontCountryCodeTable {
-    static func countryCode(forThreeLetterStorefrontCode threeLetterCode: String) -> String? {
+    static func getTwoLetterCountryCode(forThreeLetterStorefrontCode threeLetterCode: String) -> String? {
         return self.table[threeLetterCode]
     }
 

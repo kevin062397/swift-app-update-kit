@@ -32,8 +32,9 @@ struct StorefrontResolutionStrategy {
     func resolve() async -> String? {
         // Step 1: StoreKit storefront — authoritative, but alpha-3.
         if let threeLetterCode = await self.fetchStorefrontThreeLetterCode() {
-            if let twoLetterCode = StorefrontCountryCodeTable.countryCode(forThreeLetterStorefrontCode: threeLetterCode)
-            {
+            if let twoLetterCode = StorefrontCountryCodeTable.getTwoLetterCountryCode(
+                forThreeLetterStorefrontCode: threeLetterCode
+            ) {
                 Logger.storefrontResolver.debug(
                     "[\(Self.self)] \(#function): Resolved StoreKit storefront \(threeLetterCode, privacy: .public) to \(twoLetterCode, privacy: .public)"
                 )
